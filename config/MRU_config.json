@@ -1,0 +1,12 @@
+{
+    "Name": "EMRU",
+    "PartNumber": "X",
+    "SerialNumber": "X",
+    "HeartbeatTimeout": "4000",
+    "UpdateRate": "1000",
+    "VariableLaser0": "No",
+    "connections":[
+        {"Id": "1", "Type": "SM", "Name": "SWITCHING", "UpdateRate": "1000", "desc": "Switches the local units and the system lamps"},
+        {"Id": "1", "Type": "ECU", "Name": "ENABLE", "UpdateRate": "1000", "desc": "Provides the laser enable and override control"}
+    ]
+} 
