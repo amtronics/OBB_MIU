@@ -12,10 +12,10 @@ install_depends = ['canopen']     # cross-platform packages
 #    install_depends.append( 'cryptography==2.4.2' )
 
 setup(
-    name='COPyShim',
+    name='CANopen-HUMS interface',
 	url='www.balfourbeatty.com',
     version='0.0.1',
-    description='CANopen Python Shim - Interfaces with CANopend',
+    description='CANopen/Hums Interface for MIU ',
     author="Amin Gholamzadeh",
     author_email= "amin.gholamzadeh@balfourbeatty.com",
 	platforms=["any"],
@@ -33,7 +33,7 @@ setup(
     install_requires=install_depends,
     entry_points={
         'console_scripts': [
-            'cops = cops.main:main',
+            'COHI = cohi.main:main',
         ],
     }
 )
