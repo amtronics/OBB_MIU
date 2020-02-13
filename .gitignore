@@ -118,7 +118,6 @@ dmypy.json
 # visual studio code
 .vscode/
 
-image.img
-log.txt
-/test.py
-deploy_config
+*.c
+*.h
+*.xdd

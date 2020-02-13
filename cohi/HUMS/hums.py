@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Wed Feb 12 2020
+Last Modified: Thu Feb 13 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:31:55 pm
@@ -26,4 +26,4 @@ def log_config(queue, level):
 
 def initialise(tohumsQ, fromhumsQ, logQ, loglevel):
     log_config(logQ, loglevel)
-    logging.info ("testHums")
+    logging.info ("Starting HUMS Process")

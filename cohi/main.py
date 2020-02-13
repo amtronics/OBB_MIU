@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Wed Feb 12 2020
+Last Modified: Thu Feb 13 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 1:27:44 pm
@@ -17,6 +17,7 @@ Date      	By	Comments
 # boilerplate for application startup:
 import argparse, logging, os, logging.handlers
 import multiprocessing as mp
+import queue
 import cohi.CO as canIf
 import cohi.HUMS as pcIf
 
@@ -34,9 +35,8 @@ def parseArgs():
 
 
 # This is the listener process top-level loop: wait for logging events
-# (LogRecords)on the queue and handle them, quit when you get a None for a
-# LogRecord.
-def listener_process(queue, loglevel):
+# (LogRecords)on the queue and handle them
+def listener_process(q, loglevel, process_list):
     # update logging configuration:
     logging.getLogger().setLevel( loglevel ) 
     
@@ -45,18 +45,23 @@ def listener_process(queue, loglevel):
 
     logging.info ("Listener Process Started")
 
-    while True:
+    while processes_alive(process_list):
         try:
-            record = queue.get()
-            if record is None:  # We send this as a sentinel to tell the listener to quit.
-                break
+            record = q.get(True, 1) #block for 1 sec
             logger = logging.getLogger(record.name)
             logger.handle(record)  # No level or filter logic applied - just do it!
-        except Exception:
-            import sys, traceback
-            print('Whoops! Problem:', file=sys.stderr)
-            traceback.print_exc(file=sys.stderr)
+        except queue.Empty:
+          pass
+        except Exception as k:
+          logging.exception (k)
 
+
+def processes_alive(processes=[]):
+  alive = False
+  for p in processes:
+    alive |= p.is_alive()
+
+  return alive
 
 def main():
   # parse arguments, then go off and do what we're here for:
@@ -66,24 +71,22 @@ def main():
   #print('parent process:', os.getppid())
   #print('process id:', os.getpid())
 
-  logQ = mp.Queue(-1)
+  logQ = mp.Queue()
   toHums = mp.Queue ()
   fromHums = mp.Queue ()
 
-  LISTENER_process = mp.Process(target=listener_process, args=(logQ, loglevel, ))
+ # LISTENER_process = mp.Process(target=listener_process, args=(logQ, loglevel, ))
   HUMS_process = mp.Process(target= pcIf.initialise, args=(toHums, fromHums, logQ, loglevel))
   CO_process = mp.Process(target= canIf.initialise, args=(toHums, fromHums, logQ, loglevel))
 
-  LISTENER_process.start()
+#  LISTENER_process.start()
   CO_process.start()
   HUMS_process.start()
 
-  HUMS_process.join()
-  CO_process.join()
+  listener_process(logQ, loglevel, [HUMS_process, CO_process])
 
-  logQ.put_nowait(None)
-  LISTENER_process.join()
-
+  #HUMS_process.join()
+  #CO_process.join()
 
   return
 
