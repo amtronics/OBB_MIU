@@ -1071,34 +1071,34 @@ Lamps
       <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="10" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="SWITCH_LINES" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="01" name="switch_lines" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="LAMPS" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="02" name="lamps" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="INPUTS" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="03" name="inputs" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="CS_1" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="04" name="current1" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="05" name="CS_2" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="05" name="current2" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="06" name="CS_3" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="06" name="current3" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="07" name="CS_4" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="07" name="current4" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="08" name="Voltage" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="08" name="voltage" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="09" name="Temperature" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="09" name="temperature" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="0a" name="Humidity" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="0a" name="humidity" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="999" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
     </CANopenObject>
@@ -1115,129 +1115,12 @@ Switch_Lines:
       <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="2" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="SWITCH_LINES" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="01" name="switch_lines" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="LAMPS" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="02" name="lamps" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-    </CANopenObject>
-    <CANopenObject index="6000" name="Read input 8 bit" objectType="ARRAY" memoryType="RAM" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="" subNumber="5" disabled="true" TPDOdetectCOS="true">
-      <description>Digital inputs from hardware to PC</description>
-      <CANopenSubObject subIndex="00" name="max sub-index" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="4" TPDOdetectCOS="true">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="PIC_LINE_IN" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0x00" TPDOdetectCOS="true">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="I2C_LAMPS_IN" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0x00" TPDOdetectCOS="true">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="I2C_LEDS_IN" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0x00" TPDOdetectCOS="true">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="I2C_IN" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="0x00" TPDOdetectCOS="true">
-        <description />
-      </CANopenSubObject>
-    </CANopenObject>
-    <CANopenObject index="6200" name="Write output 8 bit" objectType="ARRAY" memoryType="RAM" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="" subNumber="5" disabled="true" TPDOdetectCOS="false">
-      <description>Digital outputs on hardware from PC.</description>
-      <CANopenSubObject subIndex="00" name="max sub-index" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="4" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="PIC_LINE_OUT" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0x00" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="I2C_LAMPS_OUT" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0x00" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="RFU0" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0x00" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="RFU1" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0x00" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-    </CANopenObject>
-    <CANopenObject index="6400" name="Read Analogue Input 8 Bit" objectType="ARRAY" memoryType="RAM" dataType="0x02" accessType="ro" PDOmapping="optional" defaultValue="" subNumber="5" accessFunctionName="" disabled="true" TPDOdetectCOS="true">
-      <description />
-      <CANopenSubObject subIndex="00" name="max sub-index" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="4" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="ANO8_0" objectType="VAR" dataType="0x02" accessType="ro" PDOmapping="optional" defaultValue="" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="ANO8_1" objectType="VAR" dataType="0x02" accessType="ro" PDOmapping="optional" defaultValue="" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="ANO8_2" objectType="VAR" dataType="0x02" accessType="ro" PDOmapping="optional" defaultValue="" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="ANO8_3" objectType="VAR" dataType="0x02" accessType="ro" PDOmapping="optional" defaultValue="" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <accessFunctionPreCode />
-    </CANopenObject>
-    <CANopenObject index="6401" name="Read Analogue input 16 bit" objectType="ARRAY" memoryType="RAM" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="" subNumber="11" disabled="true" TPDOdetectCOS="true">
-      <description>Analogue inputs from hardware. The integer value is left adjusted.</description>
-      <CANopenSubObject subIndex="00" name="max sub-index" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="10" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="Temperature" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="Humidity" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="AN16_0" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="AN16_1" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="05" name="AN16_2" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="06" name="AN16_3" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="07" name="AN16_4" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="08" name="AN16_5" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="09" name="AN16_6" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="0a" name="AN16_7" objectType="VAR" dataType="0x03" accessType="ro" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-    </CANopenObject>
-    <CANopenObject index="6402" name="Read Analogue Input 32 Bit" objectType="ARRAY" memoryType="RAM" dataType="0x04" accessType="ro" PDOmapping="optional" defaultValue="" subNumber="3" accessFunctionName="" disabled="true" TPDOdetectCOS="true">
-      <description />
-      <CANopenSubObject subIndex="00" name="max sub-index" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="2" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="" objectType="VAR" dataType="0x04" accessType="ro" PDOmapping="optional" defaultValue="" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="" objectType="VAR" dataType="0x04" accessType="ro" PDOmapping="optional" defaultValue="" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <accessFunctionPreCode />
-    </CANopenObject>
-    <CANopenObject index="6410" name="Write Analogue  Output 8 Bit" objectType="ARRAY" memoryType="RAM" dataType="0x02" accessType="rw" PDOmapping="optional" defaultValue="" subNumber="3" accessFunctionName="" disabled="true" TPDOdetectCOS="false">
-      <description />
-      <CANopenSubObject subIndex="00" name="max sub-index" objectType="VAR" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="2" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="" objectType="VAR" dataType="0x02" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="" objectType="VAR" dataType="0x02" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="false">
-        <description />
-      </CANopenSubObject>
-      <accessFunctionPreCode />
     </CANopenObject>
   </CANopenObjectList>
   <other>

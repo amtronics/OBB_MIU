@@ -2471,7 +2471,7 @@ DefaultValue=12
 PDOMapping=0
 
 [210Asub1]
-ParameterName=serialNumber
+ParameterName=serial_number
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0007
@@ -2480,7 +2480,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Asub2]
-ParameterName=partNumber
+ParameterName=part_number
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0007
@@ -2489,7 +2489,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Asub3]
-ParameterName=errorMessage
+ParameterName=error_message
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2498,7 +2498,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Asub4]
-ParameterName=laserDiodeCurrent
+ParameterName=laser_diode_current
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2507,7 +2507,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Asub5]
-ParameterName=photoDiodeCurrent
+ParameterName=photo_diode_current
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2516,7 +2516,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Asub6]
-ParameterName=laserDiodeTemperature
+ParameterName=laser_diode_temperature
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2543,7 +2543,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Asub9]
-ParameterName=laserDiodeVoltage
+ParameterName=laser_diode_voltage
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2552,7 +2552,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210AsubA]
-ParameterName=opticalPwrAvg
+ParameterName=optical_power_average
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2561,7 +2561,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210AsubB]
-ParameterName=opticalPwrPeak
+ParameterName=optical_power_peak
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2570,7 +2570,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210AsubC]
-ParameterName=dutyCycle
+ParameterName=duty_cycle
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2594,7 +2594,7 @@ DefaultValue=12
 PDOMapping=0
 
 [210Bsub1]
-ParameterName=serialNumber
+ParameterName=serial_number
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0007
@@ -2603,7 +2603,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Bsub2]
-ParameterName=partNumber
+ParameterName=part_number
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0007
@@ -2612,7 +2612,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Bsub3]
-ParameterName=errorMessage
+ParameterName=error_message
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2621,7 +2621,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Bsub4]
-ParameterName=laserDiodeCurrent
+ParameterName=laser_diode_current
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2630,7 +2630,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Bsub5]
-ParameterName=photoDiodeCurrent
+ParameterName=photo_diode_current
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2639,7 +2639,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Bsub6]
-ParameterName=laserDiodeTemperature
+ParameterName=laser_diode_temperature
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2666,7 +2666,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210Bsub9]
-ParameterName=laserDiodeVoltage
+ParameterName=laser_diode_voltage
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2675,7 +2675,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210BsubA]
-ParameterName=opticalPwrAvg
+ParameterName=optical_power_average
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2684,7 +2684,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210BsubB]
-ParameterName=opticalPwrPeak
+ParameterName=optical_power_peak
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2693,7 +2693,7 @@ DefaultValue=0
 PDOMapping=1
 
 [210BsubC]
-ParameterName=dutyCycle
+ParameterName=duty_cycle
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2717,7 +2717,7 @@ DefaultValue=8
 PDOMapping=0
 
 [2118sub1]
-ParameterName=DIGITALS
+ParameterName=digitals
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -2726,7 +2726,7 @@ DefaultValue=
 PDOMapping=1
 
 [2118sub2]
-ParameterName=Temperature
+ParameterName=temperature
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -2735,7 +2735,7 @@ DefaultValue=
 PDOMapping=1
 
 [2118sub3]
-ParameterName=Humidity
+ParameterName=humidity
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -2744,7 +2744,7 @@ DefaultValue=
 PDOMapping=1
 
 [2118sub4]
-ParameterName=SyncFreq
+ParameterName=sync_frequency
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2753,7 +2753,7 @@ DefaultValue=
 PDOMapping=1
 
 [2118sub5]
-ParameterName=CAMTriggerFreqA
+ParameterName=camera_trigger_frequency_a
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2762,7 +2762,7 @@ DefaultValue=
 PDOMapping=1
 
 [2118sub6]
-ParameterName=CAMTriggerFreqB
+ParameterName=camera_trigger_frequency_b
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2771,7 +2771,7 @@ DefaultValue=
 PDOMapping=1
 
 [2118sub7]
-ParameterName=LightLevel1
+ParameterName=light_level1
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2780,7 +2780,7 @@ DefaultValue=
 PDOMapping=1
 
 [2118sub8]
-ParameterName=LightLevel2
+ParameterName=light_level2
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -2804,7 +2804,7 @@ DefaultValue=6
 PDOMapping=0
 
 [2218sub1]
-ParameterName=Laser1_ReqStatus
+ParameterName=laser1_req_status
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -2813,7 +2813,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2218sub2]
-ParameterName=Laser1_SetState
+ParameterName=laser1_set_state
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -2822,7 +2822,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2218sub3]
-ParameterName=Laser1_SetPower
+ParameterName=laser1_set_power
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -2831,7 +2831,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2218sub4]
-ParameterName=Laser2_ReqStatus
+ParameterName=laser2_req_status
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -2840,7 +2840,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2218sub5]
-ParameterName=Laser2_SetState
+ParameterName=laser2_set_state
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -2849,7 +2849,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2218sub6]
-ParameterName=Laser2_SetPower
+ParameterName=laser2_set_power
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005

@@ -1395,22 +1395,22 @@ Epoch time ms - Milliseconds since unix epoch (1.1.1970, 00:00:00, UTC). It is c
       <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="12" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="serialNumber" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="01" name="serial_number" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="partNumber" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="02" name="part_number" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="errorMessage" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="03" name="error_message" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="laserDiodeCurrent" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="04" name="laser_diode_current" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="05" name="photoDiodeCurrent" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="05" name="photo_diode_current" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="06" name="laserDiodeTemperature" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="06" name="laser_diode_temperature" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
       <CANopenSubObject subIndex="07" name="temperature" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
@@ -1419,16 +1419,16 @@ Epoch time ms - Milliseconds since unix epoch (1.1.1970, 00:00:00, UTC). It is c
       <CANopenSubObject subIndex="08" name="voltage" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="09" name="laserDiodeVoltage" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="09" name="laser_diode_voltage" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="0a" name="opticalPwrAvg" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="0a" name="optical_power_average" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="0b" name="opticalPwrPeak" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="0b" name="optical_power_peak" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="0c" name="dutyCycle" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="0c" name="duty_cycle" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
       <accessFunctionPreCode />
@@ -1438,22 +1438,22 @@ Epoch time ms - Milliseconds since unix epoch (1.1.1970, 00:00:00, UTC). It is c
       <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="12" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="serialNumber" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="01" name="serial_number" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="partNumber" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="02" name="part_number" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="errorMessage" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="03" name="error_message" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="laserDiodeCurrent" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="04" name="laser_diode_current" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="05" name="photoDiodeCurrent" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="05" name="photo_diode_current" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="06" name="laserDiodeTemperature" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="06" name="laser_diode_temperature" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
       <CANopenSubObject subIndex="07" name="temperature" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
@@ -1462,16 +1462,16 @@ Epoch time ms - Milliseconds since unix epoch (1.1.1970, 00:00:00, UTC). It is c
       <CANopenSubObject subIndex="08" name="voltage" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="09" name="laserDiodeVoltage" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="09" name="laser_diode_voltage" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="0a" name="opticalPwrAvg" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="0a" name="optical_power_average" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="0b" name="opticalPwrPeak" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="0b" name="optical_power_peak" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="0c" name="dutyCycle" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="0c" name="duty_cycle" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
       <accessFunctionPreCode />
@@ -1498,28 +1498,28 @@ LightLevel2
       <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="8" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="DIGITALS" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="01" name="digitals" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="Temperature" objectType="VAR" dataType="0x03" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="02" name="temperature" objectType="VAR" dataType="0x03" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="Humidity" objectType="VAR" dataType="0x03" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="03" name="humidity" objectType="VAR" dataType="0x03" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="SyncFreq" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="04" name="sync_frequency" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="05" name="CAMTriggerFreqA" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="05" name="camera_trigger_frequency_a" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" highValue="" lowValue="" TPDOdetectCOS="true">
         <description>&lt;1 KHz</description>
       </CANopenSubObject>
-      <CANopenSubObject subIndex="06" name="CAMTriggerFreqB" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="06" name="camera_trigger_frequency_b" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" highValue="" lowValue="" TPDOdetectCOS="true">
         <description>&lt;1 KHz</description>
       </CANopenSubObject>
-      <CANopenSubObject subIndex="07" name="LightLevel1" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="07" name="light_level1" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="08" name="LightLevel2" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="08" name="light_level2" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
     </CANopenObject>
@@ -1540,22 +1540,22 @@ enum LaserState {
       <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="6" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="Laser1_ReqStatus" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="01" name="laser1_req_status" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="Laser1_SetState" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="02" name="laser1_set_state" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="Laser1_SetPower" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="03" name="laser1_set_power" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="Laser2_ReqStatus" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="04" name="laser2_req_status" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="05" name="Laser2_SetState" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="05" name="laser2_set_state" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="06" name="Laser2_SetPower" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="06" name="laser2_set_power" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
     </CANopenObject>

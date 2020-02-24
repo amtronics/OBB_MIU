@@ -1,10 +1,8 @@
-OmniLogger Configuration Tool
+Some Title
 ======================================
-This document describes the source code for the omniLogger (Master) Configuration Tool, hereby referred to as MACT (Master CT)
+This document describes the ...
 
-It uses Python 3.7
 
-Libraries used:
 * a
 * b
 * c
@@ -43,4 +41,4 @@ Call the executable installed as part of the package. The logging level can also
 
 ::
 
-    maui --logging debug
+    cohi --logging debug

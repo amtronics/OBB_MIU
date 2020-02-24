@@ -1363,7 +1363,7 @@ DefaultValue=10
 PDOMapping=0
 
 [2110sub1]
-ParameterName=SWITCH_LINES
+ParameterName=switch_lines
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -1372,7 +1372,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2110sub2]
-ParameterName=LAMPS
+ParameterName=lamps
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -1381,7 +1381,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2110sub3]
-ParameterName=INPUTS
+ParameterName=inputs
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -1390,7 +1390,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2110sub4]
-ParameterName=CS_1
+ParameterName=current1
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1399,7 +1399,7 @@ DefaultValue=999
 PDOMapping=1
 
 [2110sub5]
-ParameterName=CS_2
+ParameterName=current2
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1408,7 +1408,7 @@ DefaultValue=999
 PDOMapping=1
 
 [2110sub6]
-ParameterName=CS_3
+ParameterName=current3
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1417,7 +1417,7 @@ DefaultValue=999
 PDOMapping=1
 
 [2110sub7]
-ParameterName=CS_4
+ParameterName=current4
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1426,7 +1426,7 @@ DefaultValue=999
 PDOMapping=1
 
 [2110sub8]
-ParameterName=Voltage
+ParameterName=voltage
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1435,7 +1435,7 @@ DefaultValue=999
 PDOMapping=1
 
 [2110sub9]
-ParameterName=Temperature
+ParameterName=temperature
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1444,7 +1444,7 @@ DefaultValue=999
 PDOMapping=1
 
 [2110subA]
-ParameterName=Humidity
+ParameterName=humidity
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1468,7 +1468,7 @@ DefaultValue=2
 PDOMapping=0
 
 [2210sub1]
-ParameterName=SWITCH_LINES
+ParameterName=switch_lines
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -1477,7 +1477,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2210sub2]
-ParameterName=LAMPS
+ParameterName=lamps
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005

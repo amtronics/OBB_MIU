@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Feb 13 2020
+Last Modified: Fri Feb 21 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:31:55 pm
@@ -24,6 +24,6 @@ def log_config(queue, level):
     root.setLevel(level)
 
 
-def initialise(tohumsQ, fromhumsQ, logQ, loglevel):
+def process(tohumsQ, fromhumsQ, logQ, loglevel):
     log_config(logQ, loglevel)
     logging.info ("Starting HUMS Process")

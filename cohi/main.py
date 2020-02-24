@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Feb 13 2020
+Last Modified: Fri Feb 21 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 1:27:44 pm
@@ -76,8 +76,8 @@ def main():
   fromHums = mp.Queue ()
 
  # LISTENER_process = mp.Process(target=listener_process, args=(logQ, loglevel, ))
-  HUMS_process = mp.Process(target= pcIf.initialise, args=(toHums, fromHums, logQ, loglevel))
-  CO_process = mp.Process(target= canIf.initialise, args=(toHums, fromHums, logQ, loglevel))
+  HUMS_process = mp.Process(target= pcIf.process, args=(toHums, fromHums, logQ, loglevel))
+  CO_process = mp.Process(target= canIf.process, args=(toHums, fromHums, logQ, loglevel))
 
 #  LISTENER_process.start()
   CO_process.start()
