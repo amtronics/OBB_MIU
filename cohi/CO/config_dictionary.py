@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Feb 24 2020
+Last Modified: Tue Feb 25 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -19,40 +19,43 @@ from pkg_resources import resource_filename
 from enum import IntEnum
 import logging
 
-class co_module_address (IntEnum):
-    CO_SM_ADDR0 = 0x8
-    CO_CLU_ADDR0 = 0x10
-    CO_ECU_ADDR0 = 0x18
-
-
 class ConfigDictionary (object):
     def __init__(self, config_path):
-        self.sm = {}
-        self.ecu = {}
-        self.clu = {}
-        self.es = {}
-        self.scaling = {} 
+        self.__configjson = {}
+        self.scaling = {}
+        self.eds_path = {} 
+        self.modules = {}        
         self.can_ids = []
-        self.configjson = {}
-
+        self.update_rate = 0
+        
+        
         #parse json
         with open (config_path, "r") as r_file:
-            self.configjson = json.load (r_file)
+            self.__configjson = json.load (r_file)
 
-        self.scaling = self.configjson ['Scaling']
+        self.scaling = self.__configjson ['Scaling']
+        self.eds_path = self.__configjson ["EDSPaths"]
+        self.update_rate =  self.__configjson ["UpdateRate"]
 
-        #sort SM
-        for node in self.configjson['SwitchModule']['Nodes']:
-            try:
-                canId = (int(node)-1) + co_module_address.CO_SM_ADDR0 
-                tpdo = self.configjson['SwitchModule']['Nodes'][node]['tpdo']
-            except Exception as k:
-                logging.warning (f"{k} - Problem parsing config for Switch Module node {node}")
-            else:
-                self.sm [canId] = tpdo 
-                self.can_ids.append (canId)
+        present_module_types = []
+        for item in self.__configjson:
+            if (type (self.__configjson [item]) == dict) and 'Nodes' in self.__configjson [item]:
+                present_module_types.append (item)
+                self.modules [item] = {}
+
+        for module_type in present_module_types:
+            for node in self.__configjson[module_type]['Nodes']:
+                try:
+                    canId = (int(node)-1) +  self.__configjson[module_type]['CANIdOffset']  #co_module_address.CO_SM_ADDR0 
+                    tpdo = self.__configjson[module_type]['Nodes'][node]['tpdo']
+                except Exception as k:
+                    logging.warning (f"{k} - Problem parsing config for {module_type} node {node}")
+                else:
+                    self.modules [module_type][canId] = tpdo 
+                    self.can_ids.append (canId)
         
         logging.info (f'[{len(self.can_ids)}] node config loaded successfully')
+       
 
     def channel_mapper (self, mapping, message):
         ''''
@@ -75,20 +78,18 @@ class ConfigDictionary (object):
                 if (mapping [ch.name] != None):
                         results [mapping [ch.name]] = message [ch.name].raw / self.scaling [ch.name]
 
-
-        print (results) 
+        return (results) 
                     
-
-
-
-    def switch_module_cb1 (self, message):
+    def switch_module_cb (self, message):
         node_id = message.cob_id & 0x7f
-        mapping = self.sm [node_id]['1'] #tpdo 1        
-        self.channel_mapper (mapping, message)
+        tpdo_id = str(message.cob_id >> 8)
 
-
-    def switch_module_cb2 (self, message):
+        mapping = self.modules ["SwitchModule"][node_id][tpdo_id]       
+        should_be_added_to_pb = self.channel_mapper (mapping= mapping, message= message)
+    
+    def enable_control_unit_cb (self, message):
         node_id = message.cob_id & 0x7f
-        mapping = self.sm [node_id]['2'] #tpdo 1        
-        self.channel_mapper (mapping, message)
-        
+        tpdo_id = message.cob_id >> 8
+
+        mapping = self.modules ["EnableControlUnit"][node_id][tpdo_id]         
+        should_be_added_to_pb = self.channel_mapper (mapping, message)      

@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Feb 21 2020
+Last Modified: Tue Feb 25 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 1:27:44 pm
@@ -83,6 +83,8 @@ def main():
   CO_process.start()
   HUMS_process.start()
 
+  #this will keep on printing until at least one process is alive.
+  #It terminates when all processes are dead so no need for a join()
   listener_process(logQ, loglevel, [HUMS_process, CO_process])
 
   #HUMS_process.join()

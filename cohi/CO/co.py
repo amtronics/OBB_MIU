@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Feb 24 2020
+Last Modified: Tue Feb 25 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -16,7 +16,7 @@ Date      	By	Comments
 
 import logging, os, logging.handlers
 import canopen, platform
-import time
+import time, queue
 
 from cohi.CO.config_dictionary import ConfigDictionary 
 
@@ -46,27 +46,57 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
     elif _plat == 'Windows':
         co_network.connect(bustype='kvaser', channel=0, bitrate=500000)
 
-    config_dictionary   =   ConfigDictionary(POD_CONFIG_PATH)
+    co_big_object   =   ConfigDictionary(POD_CONFIG_PATH)
 
     #check to see if all nodes are present as per config
-    if (set(co_network.scanner.nodes) != set (config_dictionary.can_ids)):
-        absent_nodes = set (config_dictionary.can_ids) - set(co_network.scanner.nodes) 
+    if (set(co_network.scanner.nodes) != set (co_big_object.can_ids)):
+        absent_nodes = set (co_big_object.can_ids) - set(co_network.scanner.nodes) 
         logging.warning (f"Not all nodes present on the bus, absent nodes are: {absent_nodes}")
 
-    #add SM to network. add callbacks for tpdo
-    eds_path = config_dictionary.configjson ["EDSPaths"]['SwitchModule']
-    for nodes in config_dictionary.sm:
-        this_node = canopen.RemoteNode (nodes, eds_path) 
-        co_network.add_node (this_node)
-    
+
+    for module_type in co_big_object.modules:
         try:
-            this_node.tpdo.read()
-            this_node.tpdo[1].add_callback (config_dictionary.switch_module_cb1)
-            this_node.tpdo[2].add_callback (config_dictionary.switch_module_cb2)
-        except:
-            logging.warning (f"Switch Module at {nodes} not available for TPDO mapping")        
+            eds_path = co_big_object.eds_path [module_type]
+        except Exception as k:
+            logging.exception (k)
+
+        for node in co_big_object.modules [module_type]:
+            this_node = canopen.RemoteNode (node, eds_path) 
+            co_network.add_node (this_node)
+        
+            try:
+                this_node.tpdo.read()
+
+                if module_type == "SwitchModule":
+                    this_node.tpdo[1].add_callback (co_big_object.switch_module_cb)
+                    this_node.tpdo[2].add_callback (co_big_object.switch_module_cb)
+                
+                elif module_type == "EnableControlUnit":
+                    this_node.tpdo[1].add_callback (co_big_object.enable_control_unit_cb)
+                    this_node.tpdo[2].add_callback (co_big_object.enable_control_unit_cb)                    
+
+            except:
+                logging.warning (f'{module_type} at {node} not available for TPDO mapping')
 
     co_network.sync.start(CO_SYNC_INTERVAL)
     co_network.nmt.state = 'OPERATIONAL'
+   
+    last = time.monotonic ()
+    #THE infinite loop
+    while True:
+        if time.monotonic () - last > co_big_object.update_rate:
+            #send protobuff to tohumsQ
+            tohumsQ.put ([])
 
-    time.sleep (10)
+        try:
+            hums_command = fromhumsQ.get_nowait ()
+        except queue.Empty:
+            pass
+        else:
+            #process this 
+            co_big_object.process_commands (hums_command)
+        
+        
+
+            
+        

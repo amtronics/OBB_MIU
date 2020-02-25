@@ -4,18 +4,13 @@
     "PartNumber": "X",
     "SerialNumber": "X",
     "HeartbeatTimeout": 4000,
-    "UpdateRate": 1000,
+    "UpdateRate": 1.0,
     "VariableLaser0": "No",
     
-    "moduleOffsets": {
-        "SwitchModule": 8,
-        "CameraLaserUnit": 16,
-        "EnableControlUnit": 24
-    },
 
     "MainInterfaceUnit": {
         "channels": [
-            "miu_temperature", "miu, humidity"
+            "miu_temperature", "miu_humidity"
         ]
     },
 
@@ -31,10 +26,17 @@
 		"SM_TX.current1": 1000,
 		"SM_TX.current2": 1000,
 		"SM_TX.current3": 1000,
-		"SM_TX.current4": 1000
+		"SM_TX.current4": 1000,
+		"ECU_TX.temperature": 10,
+		"ECU_TX.humidity": 10,
+		"ECU_TX.tacho_1a_freq": 100,
+		"ECU_TX.tacho_1b_freq": 100,
+		"ECU_TX.tacho_2a_freq": 100,
+		"ECU_TX.tacho_out_freq": 100
 	},
 
     "SwitchModule": {
+		"CANIdOffset": 8,
         "Nodes": {
             "1": {
                 "tpdo": {
@@ -87,8 +89,38 @@
                     }
                 }
             }
-        }, 
-        "FromHums": {
+        }
+    },
+    
+
+    "EnableControlUnit": {
+		"CANIdOffset": 24,
+        "Nodes": {
+            "1": {
+                "tpdo": {
+                    "1": {
+                        "ECU_TX.digitals": ["pc_enable_state", "tacho_simulation_direction"], 
+                        "ECU_TX.iox_in": [
+                            "SIM_PWR", "interlock_override_key_state", "interlock_relay_state", "laser_enable_key_state",
+                            "tacho_simulation_key_state", "can_24_state", "MUXB", "MUXA"
+                        ], 
+                        "ECU_TX.tacho_sim_speed": "tacho_simulation_speed",  
+                        "ECU_TX.temperature": "ecu1_temperature", "ECU_TX.humidity": null
+                    },
+                    "2": { 
+                        "ECU_TX.tacho_1a_freq":  "tacho_1_a_frequency", "ECU_TX.tacho_1b_freq":  "tacho_1_b_frequency", 
+                        "ECU_TX.tacho_2a_freq":  null, "ECU_TX.tacho_out_freq":  "tacho_out_frequency"  
+                    }
+                }
+            }
+        }
+    },
+
+
+
+
+    "FromHums": {
+        "SwitchModule": {
             "left_camera_heater_power_state": {"node_id":2, "channel_name":"SM_RX.switch_lines", "bit_position": 0},
             "left_glass_heater_power_state" :{"node_id":2, "channel_name":"SM_RX.switch_lines", "bit_position": 1},
             "left_enclosure_heater_power_state":{"node_id":2, "channel_name":"SM_RX.switch_lines", "bit_position": 2},
@@ -102,5 +134,5 @@
             "daq_power_state":{"node_id":1, "channel_name":"SM_RX.switch_lines", "bit_position": 1},
             "ecu_power_state":{"node_id":1, "channel_name":"SM_RX.switch_lines", "bit_position": 0}
         }
-    }       
+    }
 }
