@@ -21,18 +21,20 @@
     },
 	
 	"Scaling": { 
-		"SM_TX.temperature": 10,
-		"SM_TX.humidity": 10,
-		"SM_TX.current1": 1000,
-		"SM_TX.current2": 1000,
-		"SM_TX.current3": 1000,
-		"SM_TX.current4": 1000,
-		"ECU_TX.temperature": 10,
-		"ECU_TX.humidity": 10,
-		"ECU_TX.tacho_1a_freq": 100,
-		"ECU_TX.tacho_1b_freq": 100,
-		"ECU_TX.tacho_2a_freq": 100,
-		"ECU_TX.tacho_out_freq": 100
+		"SM_TX.temperature": {"scale": 0.1},
+		"SM_TX.humidity": {"scale": 0.1},
+		"SM_TX.current1": {"scale": 0.001},
+		"SM_TX.current2": {"scale": 0.001},
+		"SM_TX.current3": {"scale": 0.001},
+		"SM_TX.current4": {"scale": 0.001},
+		"ECU_TX.temperature": {"scale": 0.1},
+		"ECU_TX.humidity": {"scale": 0.1},
+		"ECU_TX.tacho_1a_freq": {"scale": 0.01},
+		"ECU_TX.tacho_1b_freq": {"scale": 0.01},
+		"ECU_TX.tacho_2a_freq": {"scale": 0.01},
+		"ECU_TX.tacho_out_freq": {"scale": 0.01},
+		"ECU_TX.digitals": {"bits":[null, {"1": "Reverse", "0": "Forward"}]},
+		"ECU_TX.tacho_sim_speed": {"enum": {"3": "Fast", "2": "Medium","1": "Slow", "0": "Stop"}},
 	},
 
     "SwitchModule": {
@@ -116,7 +118,50 @@
         }
     },
 
-
+    "CameraLaserUnit": {
+		"CANIdOffset": 16,
+        "Nodes": {
+            "1": {
+                "tpdo": {
+                    "1": {
+                        "CLU_TX.digitals": ["left_laser_fault_state", null, "camera_power_in_state", null, 
+                                            "laser_enable_state", "laser_power_in_state", null, "right_laser_fault_state"], 
+                        "CLU_TX.sync_frequency": null, "CLU_TX.light_level1": "right_sensor_light_level", "CLU_TX.light_level2": "left_sensor_light_level" 
+                    },
+                    "2": {
+                        "CLU_TX.camera_trigger_frequency_a": "camera_trigger_a_frequency", "CLU_TX.camera_trigger_frequency_b": "camera_trigger_b_frequency",
+                        "CLU_TX.temperature": "clu1_temperature", "CLU_TX.humidity": null
+                    },
+                    "3": { 
+                        "LASER1_STATUS.serial_number":"right_laser.laser_serial_no", "LASER1_STATUS.part_number":"right_laser.laser_part_no"
+                    },
+                    "4": {
+                        "LASER1_STATUS.error_message":"right_laser.laser_error_message", "LASER1_STATUS.laser_diode_current":"right_laser.laser_diode_current",
+                        "LASER1_STATUS.photo_diode_current":"right_laser.photo_diode_current", "LASER1_STATUS.laser_diode_temperature":"right_laser.laser_diode_temperature"
+                    },
+                    "5": {
+                        "LASER1_STATUS.temperature":"right_laser.temperature", "LASER1_STATUS.voltage":"right_laser.voltage",
+                        "LASER1_STATUS.laser_diode_voltage":"right_laser.laser_diode_voltage", "LASER1_STATUS.optical_power_average":"right_laser.optical_power_average"
+                    },
+                    "6": {
+                        "LASER1_STATUS.optical_power_peak":"right_laser.optical_power_peak", "LASER1_STATUS.duty_cycle":"right_laser.duty_cycle",
+                        "LASER2_STATUS.optical_power_peak":"left_laser.optical_power_peak", "LASER2_STATUS.duty_cycle":"left_laser.duty_cycle"
+                    },
+                    "7": { 
+                        "LASER2_STATUS.serial_number":"left_laser.laser_serial_no", "LASER2_STATUS.part_number":"left_laser.laser_part_no"
+                    },
+                    "8": {
+                        "LASER2_STATUS.error_message":"left_laser.laser_error_message", "LASER2_STATUS.laser_diode_current":"left_laser.laser_diode_current",
+                        "LASER2_STATUS.photo_diode_current":"left_laser.photo_diode_current", "LASER2_STATUS.laser_diode_temperature":"left_laser.laser_diode_temperature"
+                    },
+                    "9": {
+                        "LASER2_STATUS.temperature":"left_laser.temperature", "LASER2_STATUS.voltage":"left_laser.voltage",
+                        "LASER2_STATUS.laser_diode_voltage":"left_laser.laser_diode_voltage", "LASER2_STATUS.optical_power_average":"left_laser.optical_power_average"
+                    }
+                }
+            }
+        }
+    },
 
 
     "FromHums": {

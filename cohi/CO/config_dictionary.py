@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Feb 25 2020
+Last Modified: Thu Feb 27 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -19,43 +19,93 @@ from pkg_resources import resource_filename
 from enum import IntEnum
 import logging
 
+class InvalidConfigError (Exception):
+    def __init__(self, message):
+        self.message = message
+
 class ConfigDictionary (object):
     def __init__(self, config_path):
+        self.__message_to_hums = {}
         self.__configjson = {}
-        self.scaling = {}
-        self.eds_path = {} 
         self.modules = {}        
         self.can_ids = []
-        self.update_rate = 0
-        
         
         #parse json
         with open (config_path, "r") as r_file:
             self.__configjson = json.load (r_file)
 
+        self.config_checker ()        
+        logging.info (f'[{len(self.can_ids)}] node config loaded successfully')
+
+    def get_hums_message (self):
+        return self.__message_to_hums
+        
+           
+    def config_checker (self):
+
+        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling']
+        for k in keywords:
+            if k not in self.__configjson:
+                raise (InvalidConfigError(f"{k} not present"))
+
+        self.present_module_types = []
+        for item in self.__configjson:
+            if (type (self.__configjson [item]) == dict) and 'Nodes' in self.__configjson [item]:
+                self.present_module_types.append (item)
+
+        if len (self.present_module_types) <= 0:
+            raise (InvalidConfigError(f"No Module config Present"))
+
+        for module_type in self.present_module_types:
+            if module_type not in self.__configjson ['EDSPaths']:
+                raise (InvalidConfigError(f"{module_type} not in EDSPaths"))
+
+
+        #check for duplicate channel names
+        self._channel_names = []
+        for module_type in self.present_module_types:
+            self.modules [module_type] = {}
+            mod = self.__configjson[module_type]
+
+
+            for node_number in mod['Nodes']:
+                try:
+                    canId = (int(node_number)-1) +  mod['CANIdOffset']  #json is 1-indexed. CAN-ids are 0-indexed
+                    self.can_ids.append (canId)
+
+                except KeyError:
+                    raise (InvalidConfigError(f'{module_type}[CANIdOffset] not present'))
+                except Exception as k:
+                    raise (InvalidConfigError(f'{module_type}[CANIdOffset] not valid'))
+                
+                node = mod['Nodes'][node_number]
+
+                for tpdo_number in node['tpdo']:
+                    tpdo = node ['tpdo']
+                    self.modules [module_type][canId] = tpdo ##construct the self.modules mapping
+
+                    for k in tpdo[tpdo_number]:
+                        map_name = tpdo [tpdo_number][k]
+                        if type(map_name) != list:
+                            if map_name is not None:
+                                if map_name not in self._channel_names:
+                                    self._channel_names.append (map_name)
+                                else:
+                                    raise (InvalidConfigError(f'duplicate channel name [{map_name}]'))
+                        else: #if a list
+                            for item in map_name:
+                                if item is not None:
+                                    if item not in self._channel_names:
+                                        self._channel_names.append (item)
+                                    else:
+                                        raise (InvalidConfigError(f'duplicate channel name [{item}]'))
+
+
         self.scaling = self.__configjson ['Scaling']
         self.eds_path = self.__configjson ["EDSPaths"]
         self.update_rate =  self.__configjson ["UpdateRate"]
 
-        present_module_types = []
-        for item in self.__configjson:
-            if (type (self.__configjson [item]) == dict) and 'Nodes' in self.__configjson [item]:
-                present_module_types.append (item)
-                self.modules [item] = {}
 
-        for module_type in present_module_types:
-            for node in self.__configjson[module_type]['Nodes']:
-                try:
-                    canId = (int(node)-1) +  self.__configjson[module_type]['CANIdOffset']  #co_module_address.CO_SM_ADDR0 
-                    tpdo = self.__configjson[module_type]['Nodes'][node]['tpdo']
-                except Exception as k:
-                    logging.warning (f"{k} - Problem parsing config for {module_type} node {node}")
-                else:
-                    self.modules [module_type][canId] = tpdo 
-                    self.can_ids.append (canId)
-        
-        logging.info (f'[{len(self.can_ids)}] node config loaded successfully')
-       
 
     def channel_mapper (self, mapping, message):
         ''''
@@ -68,15 +118,29 @@ class ConfigDictionary (object):
         for ch in message:
             if ch.name not in mapping:
                 continue
-
-            if type (mapping [ch.name]) == list:
+            
+            map_name = mapping [ch.name]
+            if type (map_name) == list:
                 bitfield = message [ch.name].raw 
-                for i in range (len (mapping [ch.name])):
-                    if (mapping [ch.name][i]) != None:
-                        results [mapping [ch.name][i]] = (bitfield >> i) & 0x1
-            else:
-                if (mapping [ch.name] != None):
-                        results [mapping [ch.name]] = message [ch.name].raw / self.scaling [ch.name]
+                for i in range (len (map_name)):
+                    if (map_name[i]) != None:
+                        try:
+                            true_str = self.scaling [ch.name]['bits'][i]['1']
+                            false_str = self.scaling [ch.name]['bits'][i]['1']
+                        except:
+                            true_str = True
+                            false_str = False
+
+                        results [map_name[i]] = true_str if ((bitfield >> i) & 0x1) else false_str
+            else: #its not a bitfield
+                if (map_name != None):
+                    if 'scale' in self.scaling [ch.name]:
+                        pass
+                    elif 'enum' in self.scaling [ch.name]:
+                        pass
+
+                    #results [map_name] = message [ch.name].raw * self.scaling [ch.name]
+
 
         return (results) 
                     
@@ -85,11 +149,15 @@ class ConfigDictionary (object):
         tpdo_id = str(message.cob_id >> 8)
 
         mapping = self.modules ["SwitchModule"][node_id][tpdo_id]       
-        should_be_added_to_pb = self.channel_mapper (mapping= mapping, message= message)
+        updated_entries = self.channel_mapper (mapping= mapping, message= message)
+        self.__message_to_hums.update (updated_entries)
+        logging.debug (updated_entries)
     
     def enable_control_unit_cb (self, message):
         node_id = message.cob_id & 0x7f
         tpdo_id = message.cob_id >> 8
 
         mapping = self.modules ["EnableControlUnit"][node_id][tpdo_id]         
-        should_be_added_to_pb = self.channel_mapper (mapping, message)      
+        updated_entries = self.channel_mapper (mapping= mapping, message= message)
+        self.__message_to_hums.update (updated_entries)
+        logging.debug (updated_entries)

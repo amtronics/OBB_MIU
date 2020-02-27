@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Feb 25 2020
+Last Modified: Thu Feb 27 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 1:27:44 pm
@@ -17,7 +17,7 @@ Date      	By	Comments
 # boilerplate for application startup:
 import argparse, logging, os, logging.handlers
 import multiprocessing as mp
-import queue
+import queue, time
 import cohi.CO as canIf
 import cohi.HUMS as pcIf
 
@@ -52,16 +52,23 @@ def listener_process(q, loglevel, process_list):
             logger.handle(record)  # No level or filter logic applied - just do it!
         except queue.Empty:
           pass
+        except KeyboardInterrupt:
+          logging.warning ("Terminating all processes, might lose data!")
+          for i in process_list:
+            i.terminate ()
+          break
+          
         except Exception as k:
           logging.exception (k)
 
 
 def processes_alive(processes=[]):
-  alive = False
+  alive = 0
   for p in processes:
-    alive |= p.is_alive()
+    alive = alive+1 if p.is_alive() else alive
 
   return alive
+
 
 def main():
   # parse arguments, then go off and do what we're here for:

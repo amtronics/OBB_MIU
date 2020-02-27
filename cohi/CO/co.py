@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Feb 25 2020
+Last Modified: Thu Feb 27 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -73,7 +73,12 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
                 
                 elif module_type == "EnableControlUnit":
                     this_node.tpdo[1].add_callback (co_big_object.enable_control_unit_cb)
-                    this_node.tpdo[2].add_callback (co_big_object.enable_control_unit_cb)                    
+                    this_node.tpdo[2].add_callback (co_big_object.enable_control_unit_cb) 
+                elif module_type == "CameraLaserModule":
+                    pass
+                else:
+                    logging.warning (f'No TPDO callbacks are available for {module_type}')
+
 
             except:
                 logging.warning (f'{module_type} at {node} not available for TPDO mapping')
@@ -81,12 +86,15 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
     co_network.sync.start(CO_SYNC_INTERVAL)
     co_network.nmt.state = 'OPERATIONAL'
    
-    last = time.monotonic ()
+    last = time.monotonic()
     #THE infinite loop
     while True:
-        if time.monotonic () - last > co_big_object.update_rate:
+        if (time.monotonic() - last) >= co_big_object.update_rate:
+            last = time.monotonic()
+            
             #send protobuff to tohumsQ
-            tohumsQ.put ([])
+            msg = co_big_object.get_hums_message ()
+            tohumsQ.put (msg)
 
         try:
             hums_command = fromhumsQ.get_nowait ()
@@ -94,8 +102,10 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
             pass
         else:
             #process this 
-            co_big_object.process_commands (hums_command)
+            #co_big_object.process_commands (hums_command)
+            pass
         
+        time.sleep (0.5) #relax, CPU!
         
 
             
