@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Feb 27 2020
+Last Modified: Fri Feb 28 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -38,8 +38,7 @@ class ConfigDictionary (object):
         logging.info (f'[{len(self.can_ids)}] node config loaded successfully')
 
     def get_hums_message (self):
-        return self.__message_to_hums
-        
+        return self.__message_to_hums       
            
     def config_checker (self):
 
@@ -105,8 +104,6 @@ class ConfigDictionary (object):
         self.eds_path = self.__configjson ["EDSPaths"]
         self.update_rate =  self.__configjson ["UpdateRate"]
 
-
-
     def channel_mapper (self, mapping, message):
         ''''
         Very convoluted function that converts from default channel names to pod specific names
@@ -134,14 +131,24 @@ class ConfigDictionary (object):
                         results [map_name[i]] = true_str if ((bitfield >> i) & 0x1) else false_str
             else: #its not a bitfield
                 if (map_name != None):
-                    if 'scale' in self.scaling [ch.name]:
-                        pass
-                    elif 'enum' in self.scaling [ch.name]:
-                        pass
+                    try:
+                        scaling = self.scaling [ch.name]
+                    except: #no scaling/bitmapping is in config
+                        results [map_name] = message [ch.name].raw    
+                    else:
+                        if 'scale' in scaling:
+                            results [map_name] = message [ch.name].raw * scaling['scale']
+                        elif 'enum' in scaling:
+                            try:
+                                enumString = scaling['enum'][str(message [ch.name].raw)]
+                            except:
+                                enumString = str(message [ch.name].raw)
 
-                    #results [map_name] = message [ch.name].raw * self.scaling [ch.name]
+                            results [map_name] = enumString
 
-
+                        else: #wrong fields in scaling
+                           results [map_name] = message [ch.name].raw
+                  
         return (results) 
                     
     def switch_module_cb (self, message):

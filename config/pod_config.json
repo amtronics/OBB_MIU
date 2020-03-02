@@ -34,7 +34,7 @@
 		"ECU_TX.tacho_2a_freq": {"scale": 0.01},
 		"ECU_TX.tacho_out_freq": {"scale": 0.01},
 		"ECU_TX.digitals": {"bits":[null, {"1": "Reverse", "0": "Forward"}]},
-		"ECU_TX.tacho_sim_speed": {"enum": {"3": "Fast", "2": "Medium","1": "Slow", "0": "Stop"}},
+		"ECU_TX.tacho_sim_speed": {"enum": {"3": "Fast", "2": "Medium","1": "Slow", "0": "Stop"}}
 	},
 
     "SwitchModule": {
