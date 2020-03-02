@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Feb 28 2020
+Last Modified: Mon Mar 02 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -18,6 +18,8 @@ import json, os
 from pkg_resources import resource_filename
 from enum import IntEnum
 import logging
+
+
 
 class InvalidConfigError (Exception):
     def __init__(self, message):
@@ -113,58 +115,43 @@ class ConfigDictionary (object):
         results = {} 
 
         for ch in message:
-            if ch.name not in mapping:
+            co_name = ch.name
+            if co_name not in mapping:
                 continue
+
+           
+            hums_name = mapping [co_name]
+            if type(hums_name) == list:
+                bitfield = message [co_name].raw
+                for i in range (len (hums_name)):
+                    if hums_name[i] is not None:
+                        results [hums_name[i]] = ((bitfield >> i) & 0x1) 
+            else:
+                try:
+                    scaling = self.scaling [co_name]['scale']
+                except: #no scaling is in config
+                    scaling = 1
             
-            map_name = mapping [ch.name]
-            if type (map_name) == list:
-                bitfield = message [ch.name].raw 
-                for i in range (len (map_name)):
-                    if (map_name[i]) != None:
-                        try:
-                            true_str = self.scaling [ch.name]['bits'][i]['1']
-                            false_str = self.scaling [ch.name]['bits'][i]['1']
-                        except:
-                            true_str = True
-                            false_str = False
-
-                        results [map_name[i]] = true_str if ((bitfield >> i) & 0x1) else false_str
-            else: #its not a bitfield
-                if (map_name != None):
-                    try:
-                        scaling = self.scaling [ch.name]
-                    except: #no scaling/bitmapping is in config
-                        results [map_name] = message [ch.name].raw    
-                    else:
-                        if 'scale' in scaling:
-                            results [map_name] = message [ch.name].raw * scaling['scale']
-                        elif 'enum' in scaling:
-                            try:
-                                enumString = scaling['enum'][str(message [ch.name].raw)]
-                            except:
-                                enumString = str(message [ch.name].raw)
-
-                            results [map_name] = enumString
-
-                        else: #wrong fields in scaling
-                           results [map_name] = message [ch.name].raw
-                  
+                results [hums_name] = message [co_name].raw * scaling
+            
         return (results) 
                     
-    def switch_module_cb (self, message):
+    def generic_module_cb (self, message, moduleType=None):
         node_id = message.cob_id & 0x7f
         tpdo_id = str(message.cob_id >> 8)
 
-        mapping = self.modules ["SwitchModule"][node_id][tpdo_id]       
+        mapping = self.modules [moduleType][node_id][tpdo_id]       
         updated_entries = self.channel_mapper (mapping= mapping, message= message)
-        self.__message_to_hums.update (updated_entries)
         logging.debug (updated_entries)
+
+        return (updated_entries)
+
+
+    def switch_module_cb (self, message):
+        updated_entries = self.generic_module_cb (message, "SwitchModule")
+        self.__message_to_hums.update (updated_entries)
     
     def enable_control_unit_cb (self, message):
-        node_id = message.cob_id & 0x7f
-        tpdo_id = message.cob_id >> 8
-
-        mapping = self.modules ["EnableControlUnit"][node_id][tpdo_id]         
-        updated_entries = self.channel_mapper (mapping= mapping, message= message)
+        updated_entries = self.generic_module_cb (message, "EnableControlUnit")
         self.__message_to_hums.update (updated_entries)
-        logging.debug (updated_entries)
+

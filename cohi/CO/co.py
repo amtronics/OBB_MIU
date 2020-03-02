@@ -24,7 +24,6 @@ from cohi.CO.config_dictionary import ConfigDictionary
 ## Putting CO Configs here  for now
 CO_SYNC_INTERVAL = 0.5 #seconds
 POD_CONFIG_PATH =  "C:/CodeRepository/NMT/NMT_MIU/config/pod_config.json"
-CO_HEARTBEAT_TIMEOUT_PERIOD = 10 #in seconds
 
 def log_config(queue, level):
     h = logging.handlers.QueueHandler(queue)  # Just the one handler needed
@@ -32,41 +31,6 @@ def log_config(queue, level):
     root.addHandler(h)
     # send all messages, for demo; no other level or filter logic applied.
     root.setLevel(level)
-
-def check_nmt_states (network):
-    
-    for node in network:        
-        ts = network [node].nmt.timestamp
-        state = network [node].nmt.state 
-        report = {'errors': []}
-
-        #try:
-        #    last_ts     = check_nmt_states.last_states [node]['timestamp'] 
-        #    last_state  = check_nmt_states.last_states [node]['state'] 
-        #except AttributeError:
-        #    check_nmt_states.last_states [node]['timestamp'] = ts
-        #    check_nmt_states.last_states [node]['state'] = state
-        #    continue
-        
-
-        if (state == 'OPERATIONAL'):
-            if (ts is not None):
-                #last state was Operational 
-                if (time.time() - ts) > CO_HEARTBEAT_TIMEOUT_PERIOD: 
-                    #WE've lost a node that was working before; report it!
-                    report ['errors'].append ({'timestamp': time.ctime(), 'message': f' No heartbeat from node[{node}] for {CO_HEARTBEAT_TIMEOUT_PERIOD}'})
-
-        else:
-            network [node].state = 'OPERATIONAL'
-
-
-        logging.info (f'{state} received at {ts} for {node}')
-        #TODO: If last timestamp is older than heartbeat_timeout_period,
-        # send a error message and perhaps nmt_restart the node? if it still doesn't register, 
-        # restart the whole CAN bus
-        # TODO:  if heartbeat   not operational, set to operational; 
-        # If there has been an error, the node WILL NOT go to operational. so report the error 
-        # and nmt_restart the node.      
 
 
 def process(tohumsQ, fromhumsQ, logQ, loglevel):
@@ -127,7 +91,7 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
     while True:
 
         #check node NMT states 
-        check_nmt_states (co_network)
+        #check_nmt_states (co_network)
         
         if (time.monotonic() - last) >= co_big_object.update_rate:
             last = time.monotonic()
