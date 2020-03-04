@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 02 2020
+Last Modified: Wed Mar 04 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -19,7 +19,7 @@ import canopen, platform
 import time, queue
 
 from cohi.CO.config_dictionary import ConfigDictionary 
-
+from cohi.CO.error_handler import ErrorHandler
 
 ## Putting CO Configs here  for now
 CO_SYNC_INTERVAL = 0.5 #seconds
@@ -75,23 +75,27 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
                     this_node.tpdo[1].add_callback (co_big_object.enable_control_unit_cb)
                     this_node.tpdo[2].add_callback (co_big_object.enable_control_unit_cb) 
                 elif module_type == "CameraLaserModule":
-                    pass
+                    this_node.tpdo[1].add_callback (co_big_object.camera_laser_unit_cb_default)
+                    this_node.tpdo[2].add_callback (co_big_object.camera_laser_unit_cb_default) 
                 else:
                     logging.warning (f'No TPDO callbacks are available for {module_type}')
 
 
-            except:
+            except Exception as k:
                 logging.warning (f'{module_type} at {node} not available for TPDO mapping')
 
     co_network.sync.start(CO_SYNC_INTERVAL)
-    co_network.nmt.state = 'OPERATIONAL'
+    #co_network.nmt.state = 'OPERATIONAL'
+    time.sleep (5)
    
+    nmt_handler = ErrorHandler(co_network)
+
     last = time.monotonic()
     #THE infinite loop
     while True:
 
-        #check node NMT states 
-        #check_nmt_states (co_network)
+        #check node NMT states
+        nmt_handler.check_for_errors()
         
         if (time.monotonic() - last) >= co_big_object.update_rate:
             last = time.monotonic()

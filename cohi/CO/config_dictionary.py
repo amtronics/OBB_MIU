@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 02 2020
+Last Modified: Wed Mar 04 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -142,8 +142,6 @@ class ConfigDictionary (object):
 
         mapping = self.modules [moduleType][node_id][tpdo_id]       
         updated_entries = self.channel_mapper (mapping= mapping, message= message)
-        logging.debug (updated_entries)
-
         return (updated_entries)
 
 
@@ -153,5 +151,9 @@ class ConfigDictionary (object):
     
     def enable_control_unit_cb (self, message):
         updated_entries = self.generic_module_cb (message, "EnableControlUnit")
+        self.__message_to_hums.update (updated_entries)
+
+    def camera_laser_unit_cb_default (self, message):
+        updated_entries = self.generic_module_cb (message, "CameraLaserUnit")
         self.__message_to_hums.update (updated_entries)
 

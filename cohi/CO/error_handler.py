@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 02 2020
+Last Modified: Tue Mar 03 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -14,31 +14,54 @@ Date      	By	Comments
 '''
 # -*- coding:utf-8 -*-
 
-import time
-from enum import IntEnum
+import time, canopen
+from enum import IntEnum, Enum
 import logging
 
 class NodeRecoveryState (IntEnum):
-    NO_ACTION_TAKEN = 0
-    SENT_NMT_OPERATIONAL = 1
-    SENT_NMT_RESET = 2
-    SENT_BUS_RESET = 3
+    SEND_NMT_OPERATIONAL = 1
+    SEND_NMT_RESET = 2
+    SEND_BUS_RESET = 3
+    UNSPECIFIED = 4
+
+class ErrorReportCodes (Enum):
+    OK = "OK"
+    HEARTBEAT_TIMEDOUT = "Heartbeat timedout"
+    NO_HEARTBEAT = "No heartbeats received"
+    NON_OPERATIONAL = "Not in CANopen Operational mode"
+    NMT_RESET = "Resetting device"
+    BUS_RESET = "Resetting CAN bus"
+
+def restart_can_bus ():
+    #TODO: write this function
+    logging.warning ("restarting can bus!")
+
+class ErrorObject (object):
+    def __init__ (self, node_id):
+        self.module = node_id
+        self.errorReportCode = ErrorReportCodes.OK
+    
+    @property
+    def get_message (self):
+        return (str(self.module) + ': ' + self.errorReportCode.value)
+
+
 
 class NodeError (object):
-    def __init__ (self, timestamp, state):
-        #self.id = node_id
+    def __init__ (self, timestamp, state, node_id):
+        self.id = node_id
         self.state = state
         self.timestamp = timestamp
-        self.nmt_error = ""
-        self.ignore = False #further errors on this node will not trigger bus reset
-        self.emcy_error = ""
-        self.recovery_state = NodeRecoveryState.NO_ACTION_TAKEN #will be set to True if an NMT reset is sent to the node, next action would be a bus reset
+        self.nmt_error = ErrorObject (self.id)
+        self.ignore_for_reset = False #further errors on this node will not trigger bus reset
+        self.emcy_error = ErrorObject (self.id)
+        self.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL 
     
     def clear (self):
-        self.nmt_error = ""
-        self.ignore = False
-        self.emcy_error = ""
-        self.recovery_state = NodeRecoveryState.NO_ACTION_TAKEN 
+        self.nmt_error = ErrorObject (self.id)
+        self.ignore_for_reset = False
+        self.emcy_error = ErrorObject (self.id)
+        self.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL 
 
     def set_new_states (self, timestamp, state):
         self.state = state
@@ -50,27 +73,33 @@ class ErrorHandler (object):
     CO_HEARTBEAT_TIMEOUT_PERIOD = 10 #in seconds
 
     def __init__ (self, network):
-        self.errors = {}
         self.nodes_list = {}
         self.network = network
         self.__reset_required = False
+        self.errors_to_report = []
 
         for node in network:       
             self.nodes_list [node] = NodeError (
                             timestamp=network [node].nmt.timestamp,
-                            state= network [node].nmt.state)
+                            state= network [node].nmt.state,
+                            node_id = node)
 
     def check_for_errors (self):
-
+        self.errors_to_report = []
         for node in self.network:
             network_node = self.network[node]
             error_node = self.nodes_list [node]
+            nmt_error = error_node.nmt_error #ErrorObject
 
             #if no msg from node since software start, restart bus:
             if network_node.nmt.timestamp is None:
-                if not error_node.ignore:
+                if not error_node.ignore_for_reset:
                     self.__reset_required = True
-                    error_node.ignore = True
+                    error_node.ignore_for_reset = True
+                
+                if nmt_error.errorReportCode != ErrorReportCodes.NO_HEARTBEAT:
+                    nmt_error.errorReportCode = ErrorReportCodes.NO_HEARTBEAT
+                    self.errors_to_report.append (nmt_error.get_message)
                 
 
             #if operational and not timedout, clear errors     
@@ -82,22 +111,47 @@ class ErrorHandler (object):
 
             #if timedout, restart the bus
             elif ((time.time () - network_node.nmt.timestamp) > ErrorHandler.CO_HEARTBEAT_TIMEOUT_PERIOD):
-                if not error_node.ignore:
+                if not error_node.ignore_for_reset:
                     self.__reset_required = True
-                    error_node.ignore = True      
+                    error_node.ignore_for_reset = True      
+                
+                if nmt_error.errorReportCode != ErrorReportCodes.HEARTBEAT_TIMEDOUT:
+                    nmt_error.errorReportCode = ErrorReportCodes.HEARTBEAT_TIMEDOUT
+                    self.errors_to_report.append (nmt_error.get_message)
+
 
             #not operational, no problem reset the node!
             elif network_node.nmt.state != 'OPERATIONAL':
-                if network_node.nmt.recovery_state == NodeRecoveryState.NO_ACTION_TAKEN:
+                if error_node.recovery_state == NodeRecoveryState.SEND_NMT_OPERATIONAL:
                     network_node.nmt.state = 'OPERATIONAL'
-                    network_node.nmt.recovery_state += 1
+                    error_node.recovery_state = NodeRecoveryState.SEND_NMT_RESET
                 
-                if network_node.nmt.recovery_state == NodeRecoveryState.SENT_NMT_OPERATIONAL:  
-                    
-                    network_node.nmt.recovery_state += 1
-                
+                elif error_node.recovery_state == NodeRecoveryState.SEND_NMT_RESET:  
+                    network_node.nmt.send_command (canopen.nmt.NMT_COMMANDS ['RESET'])
+                    error_node.recovery_state = NodeRecoveryState.SEND_BUS_RESET
+
+                    if nmt_error.errorReportCode != ErrorReportCodes.NMT_RESET:
+                        nmt_error.errorReportCode = ErrorReportCodes.NMT_RESET
+                        self.errors_to_report.append (nmt_error.get_message)
 
 
+                elif error_node.recovery_state == NodeRecoveryState.SEND_BUS_RESET:  
+                    self.__reset_required = True
+                    error_node.ignore_for_reset = True
+                    error_node.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL
+
+
+                else: #shouldnt get here
+                    error_node.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL
             
             #store current states in the object
             error_node.set_new_states(state= network_node.nmt.state, timestamp=network_node.nmt.timestamp)
+
+        if (self.__reset_required):
+            self.__reset_required = False
+            self.errors_to_report.append (ErrorReportCodes.BUS_RESET.value)
+
+            restart_can_bus ()
+        
+        if len (self.errors_to_report) > 0:
+            logging.warning (self.errors_to_report)

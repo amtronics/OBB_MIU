@@ -666,7 +666,7 @@ mapped object  (subindex 1...8)
 bit   0-7: data length in bits
 bit  8-15: subindex from OD
 bit 16-31: index from OD</description>
-      <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="4" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="5" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
       <CANopenSubObject subIndex="01" name="mapped object 1" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x21200108" TPDOdetectCOS="false">
@@ -675,13 +675,13 @@ bit 16-31: index from OD</description>
       <CANopenSubObject subIndex="02" name="mapped object 2" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x21200208" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="mapped object 3" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x21200310" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="03" name="mapped object 3" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x21200908" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="mapped object 4" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x21200410" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="04" name="mapped object 4" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x21200310" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="05" name="mapped object 5" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x00000000" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="05" name="mapped object 5" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x21200410" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
       <CANopenSubObject subIndex="06" name="mapped object 6" objectType="VAR" dataType="0x07" accessType="rw" PDOmapping="no" defaultValue="0x00000000" TPDOdetectCOS="false">
@@ -1058,10 +1058,10 @@ Epoch time ms - Milliseconds since unix epoch (1.1.1970, 00:00:00, UTC). It is c
       </CANopenSubObject>
       <accessFunctionPreCode />
     </CANopenObject>
-    <CANopenObject index="2120" name="ECU_TX" objectType="REC" memoryType="RAM" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="" highValue="" lowValue="" subNumber="9" disabled="false" TPDOdetectCOS="false">
+    <CANopenObject index="2120" name="ECU_TX" objectType="REC" memoryType="RAM" dataType="0x05" accessType="ro" PDOmapping="optional" defaultValue="" highValue="" lowValue="" subNumber="10" disabled="false" TPDOdetectCOS="false">
       <description>What ECU Transmits.
 
-I2C_IN:
+iox_in
 0 _simulationPwr : 1;
 1 _overrideKey : 1;
 2 _interlockRelay : 1; //
@@ -1074,7 +1074,8 @@ I2C_IN:
 DIGITALS:
 0 PC ENable
 1 Tacho SIM  direction *
-2-3 Tacho SIM speed **
+
+Tacho SIM speed **
 
 * 0:FW, 1:REV
 ** 0: stop, 1: slow, 2: med, 3:fast
@@ -1085,28 +1086,31 @@ DIGITALS:
       <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="8" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="DIGITALS" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="01" name="digitals" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="02" name="I2C_IN" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="02" name="iox_in" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="03" name="Temperature" objectType="VAR" dataType="0x03" accessType="rw" PDOmapping="optional" defaultValue="-999" highValue="" lowValue="" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="03" name="temperature" objectType="VAR" dataType="0x03" accessType="rw" PDOmapping="optional" defaultValue="-999" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="04" name="Humidity" objectType="VAR" dataType="0x03" accessType="rw" PDOmapping="optional" defaultValue="-999" highValue="" lowValue="" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="04" name="humidity" objectType="VAR" dataType="0x03" accessType="rw" PDOmapping="optional" defaultValue="-999" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="05" name="TACHO1A_FRQ" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="05" name="tacho_1a_freq" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="06" name="TACHO1B_FRQ" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="06" name="tacho_1b_freq" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="07" name="TACHO2A_FRQ" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="07" name="tacho_2a_freq" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="08" name="TACHO_OUT_FRQ" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
+      <CANopenSubObject subIndex="08" name="tacho_out_freq" objectType="VAR" dataType="0x06" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
+        <description />
+      </CANopenSubObject>
+      <CANopenSubObject subIndex="09" name="tacho_sim_speed" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="false">
         <description />
       </CANopenSubObject>
     </CANopenObject>
@@ -1118,7 +1122,7 @@ DIGITALS:
       <CANopenSubObject subIndex="00" name="Number of mapped objects" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="no" defaultValue="1" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
-      <CANopenSubObject subIndex="01" name="DIGITALS" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" TPDOdetectCOS="true">
+      <CANopenSubObject subIndex="01" name="digitals" objectType="VAR" dataType="0x05" accessType="rw" PDOmapping="optional" defaultValue="0" highValue="" lowValue="" TPDOdetectCOS="true">
         <description />
       </CANopenSubObject>
     </CANopenObject>

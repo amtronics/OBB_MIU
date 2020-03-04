@@ -101,8 +101,8 @@
                     "1": {
                         "ECU_TX.digitals": ["pc_enable_state", "tacho_simulation_direction"], 
                         "ECU_TX.iox_in": [
-                            "SIM_PWR", "interlock_override_key_state", "interlock_relay_state", "laser_enable_key_state",
-                            "tacho_simulation_key_state", "can_24_state", "MUXB", "MUXA"
+                            null, "interlock_override_key_state", "interlock_relay_state", "laser_enable_key_state",
+                            "tacho_simulation_key_state", "can_24_state", null, null
                         ], 
                         "ECU_TX.tacho_sim_speed": "tacho_simulation_speed",  
                         "ECU_TX.temperature": "ecu1_temperature", "ECU_TX.humidity": null
