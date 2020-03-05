@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Mar 03 2020
+Last Modified: Thu Mar 05 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -43,7 +43,7 @@ class ErrorObject (object):
     
     @property
     def get_message (self):
-        return (str(self.module) + ': ' + self.errorReportCode.value)
+        return ({str(self.module): self.errorReportCode.value} )
 
 
 
@@ -69,23 +69,46 @@ class NodeError (object):
 
     
 
-class ErrorHandler (object):
+class NmtHandler (object):
     CO_HEARTBEAT_TIMEOUT_PERIOD = 10 #in seconds
 
-    def __init__ (self, network):
+    def __init__ (self, network, tpdo_callback_mappings):
         self.nodes_list = {}
         self.network = network
         self.__reset_required = False
-        self.errors_to_report = []
+        self.tpdo_mapping = tpdo_callback_mappings
+        
 
-        for node in network:       
+    def update_node_list (self):
+        for node in self.network:
             self.nodes_list [node] = NodeError (
-                            timestamp=network [node].nmt.timestamp,
-                            state= network [node].nmt.state,
-                            node_id = node)
+                        timestamp= self.network [node].nmt.timestamp,
+                        state= self.network [node].nmt.state,
+                        node_id = node)
+
+    def add_tpdo_callback (self, node, module_type):
+        node.tpdo.read()
+        if module_type == "SwitchModule":
+            for i in range (1, 3):
+                node.tpdo[i].add_callback (self.tpdo_mapping ["SwitchModule"])
+        
+        elif module_type == "EnableControlUnit":
+            for i in range (1, 3):
+                node.tpdo[i].add_callback (self.tpdo_mapping ["EnableControlUnit"])
+
+        elif module_type == "CameraLaserModule":
+            for i in range (1, 10):
+                node.tpdo[i].add_callback (self.tpdo_mapping ["CameraLaserModule"])
+
+        else:
+            logging.warning (f'No TPDO callbacks are available for {module_type}')
+
+
+      
 
     def check_for_errors (self):
-        self.errors_to_report = []
+        self.errors_to_report = {}
+        
         for node in self.network:
             network_node = self.network[node]
             error_node = self.nodes_list [node]
@@ -99,25 +122,25 @@ class ErrorHandler (object):
                 
                 if nmt_error.errorReportCode != ErrorReportCodes.NO_HEARTBEAT:
                     nmt_error.errorReportCode = ErrorReportCodes.NO_HEARTBEAT
-                    self.errors_to_report.append (nmt_error.get_message)
+                    self.errors_to_report.update (nmt_error.get_message)
                 
 
             #if operational and not timedout, clear errors     
-            elif ((time.time () - network_node.nmt.timestamp) < ErrorHandler.CO_HEARTBEAT_TIMEOUT_PERIOD) and (
+            elif ((time.time () - network_node.nmt.timestamp) < NmtHandler.CO_HEARTBEAT_TIMEOUT_PERIOD) and (
                     network_node.nmt.state == 'OPERATIONAL'):
                 
                 error_node.clear () 
                 continue
 
             #if timedout, restart the bus
-            elif ((time.time () - network_node.nmt.timestamp) > ErrorHandler.CO_HEARTBEAT_TIMEOUT_PERIOD):
+            elif ((time.time () - network_node.nmt.timestamp) > NmtHandler.CO_HEARTBEAT_TIMEOUT_PERIOD):
                 if not error_node.ignore_for_reset:
                     self.__reset_required = True
                     error_node.ignore_for_reset = True      
                 
                 if nmt_error.errorReportCode != ErrorReportCodes.HEARTBEAT_TIMEDOUT:
                     nmt_error.errorReportCode = ErrorReportCodes.HEARTBEAT_TIMEDOUT
-                    self.errors_to_report.append (nmt_error.get_message)
+                    self.errors_to_report.update (nmt_error.get_message)
 
 
             #not operational, no problem reset the node!
@@ -132,7 +155,7 @@ class ErrorHandler (object):
 
                     if nmt_error.errorReportCode != ErrorReportCodes.NMT_RESET:
                         nmt_error.errorReportCode = ErrorReportCodes.NMT_RESET
-                        self.errors_to_report.append (nmt_error.get_message)
+                        self.errors_to_report.update (nmt_error.get_message)
 
 
                 elif error_node.recovery_state == NodeRecoveryState.SEND_BUS_RESET:  
@@ -144,14 +167,23 @@ class ErrorHandler (object):
                 else: #shouldnt get here
                     error_node.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL
             
+            #if node was not present but now is, add the tpdo callback for it
+            if (error_node.timestamp is None) and (network_node.nmt.timestamp is not None) :
+                self.add_tpdo_callback (network_node, )
+            
+
+
+
             #store current states in the object
             error_node.set_new_states(state= network_node.nmt.state, timestamp=network_node.nmt.timestamp)
 
         if (self.__reset_required):
             self.__reset_required = False
-            self.errors_to_report.append (ErrorReportCodes.BUS_RESET.value)
+            self.errors_to_report.update ({'bus': ErrorReportCodes.BUS_RESET.value})
 
             restart_can_bus ()
         
-        if len (self.errors_to_report) > 0:
-            logging.warning (self.errors_to_report)
+        if (self.errors_to_report):
+            return ({'error': self.errors_to_report})
+        else:
+            return None

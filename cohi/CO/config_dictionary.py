@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Wed Mar 04 2020
+Last Modified: Thu Mar 05 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -29,9 +29,9 @@ class ConfigDictionary (object):
     def __init__(self, config_path):
         self.__message_to_hums = {}
         self.__configjson = {}
-        self.modules = {}        
+        self._tpdo_mapping = {}        
         self.can_ids = []
-        
+
         #parse json
         with open (config_path, "r") as r_file:
             self.__configjson = json.load (r_file)
@@ -39,8 +39,17 @@ class ConfigDictionary (object):
         self.config_checker ()        
         logging.info (f'[{len(self.can_ids)}] node config loaded successfully')
 
+        for module_type in co_big_object._modules:
+            module_type_dict = co_big_object.modules [module_type] 
+            for node_id in module_type_dict:
+
+
+
     def get_hums_message (self):
-        return self.__message_to_hums       
+        return (self.__message_to_hums.copy())
+
+    def get_callbacks_mapping (self):
+        return (self.__tpdo_callback_mapping.copy())
            
     def config_checker (self):
 
@@ -65,10 +74,7 @@ class ConfigDictionary (object):
         #check for duplicate channel names
         self._channel_names = []
         for module_type in self.present_module_types:
-            self.modules [module_type] = {}
             mod = self.__configjson[module_type]
-
-
             for node_number in mod['Nodes']:
                 try:
                     canId = (int(node_number)-1) +  mod['CANIdOffset']  #json is 1-indexed. CAN-ids are 0-indexed
@@ -83,7 +89,7 @@ class ConfigDictionary (object):
 
                 for tpdo_number in node['tpdo']:
                     tpdo = node ['tpdo']
-                    self.modules [module_type][canId] = tpdo ##construct the self.modules mapping
+                    self._tpdo_mapping [canId] = tpdo ##construct the self._tpdo_mapping mapping
 
                     for k in tpdo[tpdo_number]:
                         map_name = tpdo [tpdo_number][k]
@@ -118,7 +124,6 @@ class ConfigDictionary (object):
             co_name = ch.name
             if co_name not in mapping:
                 continue
-
            
             hums_name = mapping [co_name]
             if type(hums_name) == list:
@@ -127,6 +132,8 @@ class ConfigDictionary (object):
                     if hums_name[i] is not None:
                         results [hums_name[i]] = ((bitfield >> i) & 0x1) 
             else:
+                if hums_name is None:
+                    continue
                 try:
                     scaling = self.scaling [co_name]['scale']
                 except: #no scaling is in config
@@ -136,24 +143,48 @@ class ConfigDictionary (object):
             
         return (results) 
                     
-    def generic_module_cb (self, message, moduleType=None):
+    def generic_module_cb (self, message):
         node_id = message.cob_id & 0x7f
         tpdo_id = str(message.cob_id >> 8)
 
-        mapping = self.modules [moduleType][node_id][tpdo_id]       
+        mapping = self._tpdo_mapping [node_id][tpdo_id]       
         updated_entries = self.channel_mapper (mapping= mapping, message= message)
-        return (updated_entries)
-
-
-    def switch_module_cb (self, message):
-        updated_entries = self.generic_module_cb (message, "SwitchModule")
-        self.__message_to_hums.update (updated_entries)
-    
-    def enable_control_unit_cb (self, message):
-        updated_entries = self.generic_module_cb (message, "EnableControlUnit")
         self.__message_to_hums.update (updated_entries)
 
-    def camera_laser_unit_cb_default (self, message):
-        updated_entries = self.generic_module_cb (message, "CameraLaserUnit")
-        self.__message_to_hums.update (updated_entries)
 
+    def camera_laser_unit_cb (self, message):
+        '''
+        CLU0
+        190 TPDO1
+        290 TPDO2
+        680	TPDO3 
+        681	TPDO4 
+        682	TPDO5 
+        683	TPDO6
+        684	TPDO7
+        685	TPDO8
+        686	TPDO9
+
+        CLU1
+        191 TPDO1
+        291 TPDO2
+        690	TPDO3  
+        691	TPDO4  
+        692	TPDO5  
+        693	TPDO6  
+        694	TPDO7  
+        695	TPDO8  
+        696	TPDO9   ...
+        '''
+        module_type = "CameraLaserUnit"
+        if (message.cob_id < 0x680 ):
+            #tpdo1 and tpdo2
+            self.generic_module_cb (message, module_type)
+        else:
+            #tpdo 3-9
+            node_id = (message.cob_id >> 4) & (0x7) + self.__configjson[module_type]['CANIdOffset']
+            tpdo_id = str(message.cob_id & 0xF) + 2
+
+            mapping = self._modules [module_type][node_id][tpdo_id]       
+            updated_entries = self.channel_mapper (mapping= mapping, message= message)
+            self.__message_to_hums.update (updated_entries)
