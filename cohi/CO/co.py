@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Mar 05 2020
+Last Modified: Fri Mar 06 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -32,6 +32,8 @@ def log_config(queue, level):
     # send all messages, for demo; no other level or filter logic applied.
     root.setLevel(level)
 
+    logging.getLogger ("canopen").setLevel (logging.WARNING)
+
 
 def process(tohumsQ, fromhumsQ, logQ, loglevel):
     log_config(logQ, loglevel)
@@ -50,30 +52,32 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
     time.sleep (5)
 
     co_big_object   =   ConfigDictionary(POD_CONFIG_PATH)
-    nmt_handler = NmtHandler(co_network, co_big_object.get_callbacks_mapping())
+    nmt_handler     =   NmtHandler(co_network)
 
     #check to see if all nodes are present as per config
-    if (set(co_network.scanner.nodes) != set (co_big_object.can_ids)):
-        absent_nodes = set (co_big_object.can_ids) - set(co_network.scanner.nodes) 
+    ids_in_config = [i for i in co_big_object.nodes_in_config]
+    if (set(co_network.scanner.nodes) != set (ids_in_config)):
+        absent_nodes = set (ids_in_config) - set(co_network.scanner.nodes) 
         logging.warning (f"Not all nodes present on the bus, absent nodes are: {absent_nodes}")
 
 
-    for module_type in co_big_object.modules:
+    for node_id, node_type in co_big_object.nodes_in_config.items():
         try:
-            eds_path = co_big_object.eds_path [module_type]
+            eds_path = co_big_object.eds_path [node_type]
         except Exception as k:
             logging.exception (k)
+            continue
 
-        for node in co_big_object.modules [module_type]:
-            this_node = canopen.RemoteNode (node, eds_path) 
-            co_network.add_node (this_node)
+        this_node = canopen.RemoteNode (node_id, eds_path) 
+        co_network.add_node (this_node)
+        
+        # Add the TPDO callbacks         
+        try:
+            co_big_object.add_tpdo_callback (this_node)
+            this_node.tpdo.read()
 
-            # Add the TPDO callbacks         
-            try:
-                nmt_handler.add_tpdo_callback (this_node, module_type)
-            except:
-                logging.warning (f'{module_type} at {node} not available for TPDO mapping')
-
+        except Exception as k:
+            logging.warning (f'{node_type} at {node_id} not available for TPDO mapping')
                 
     #updates list of nodes we monitor based on nodes added to the network
     #hence it needs to be called after all nodes are added to the network
@@ -83,31 +87,45 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
     last = time.monotonic()
 
     #THE infinite loop
-    while True:
+    try:
+        while True:
 
-        if (time.monotonic() - last) >= co_big_object.update_rate:
-            last = time.monotonic()
-           
-            #send protobuff to tohumsQ
-            msg = co_big_object.get_hums_message ()
+            if (time.monotonic() - last) >= co_big_object.update_rate:
+                last = time.monotonic()
+    
+                ### send protobuff to tohumsQ ###
+                # Get status message
+                msg = co_big_object.status_message
 
-            #add error to the outgoing Queue message
-            error = nmt_handler.check_for_errors()
-            if error is not None:
+                #Get Error Message
+                error = nmt_handler.check_for_errors()
+
+                #Update Status Message with error message
                 msg.update (error)
 
-            tohumsQ.put (msg)
+                #Send Message
+                tohumsQ.put (msg.copy())
 
-        try:
-            hums_command = fromhumsQ.get_nowait ()
-        except queue.Empty:
-            pass
-        else:
-            #process this 
-            #co_big_object.process_commands (hums_command)
-            pass
-        
-        time.sleep (0.5) #relax, CPU!
+                #clear the message; this clears it from co_big_object 
+                #This is so that we dont keep sending data from a 'dead' node
+                msg.clear ()
+
+            try:
+                hums_command = fromhumsQ.get_nowait ()
+            except queue.Empty:
+                pass
+            else:
+                #process this 
+                #co_big_object.process_commands (hums_command)
+                pass
+            
+            time.sleep (0.5) #relax, CPU!
+
+    except Exception as k:
+        logging.exception (k)
+        logging.warning ("Unknown Error - Disconnecting from CAN bus!")
+        co_network.sync.stop()
+        co_network.disconnect ()
         
 
             

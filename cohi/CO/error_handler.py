@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Mar 05 2020
+Last Modified: Fri Mar 06 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -26,11 +26,11 @@ class NodeRecoveryState (IntEnum):
 
 class ErrorReportCodes (Enum):
     OK = "OK"
-    HEARTBEAT_TIMEDOUT = "Heartbeat timedout"
-    NO_HEARTBEAT = "No heartbeats received"
-    NON_OPERATIONAL = "Not in CANopen Operational mode"
-    NMT_RESET = "Resetting device"
-    BUS_RESET = "Resetting CAN bus"
+    HEARTBEAT_TIMEDOUT = "Heartbeat timeout"
+    NO_HEARTBEAT = "Absent"
+    NON_OPERATIONAL = "Non-Operational"
+    NMT_RESET = "Device Reset"
+    BUS_RESET = "Bus Reset"
 
 def restart_can_bus ():
     #TODO: write this function
@@ -72,12 +72,10 @@ class NodeError (object):
 class NmtHandler (object):
     CO_HEARTBEAT_TIMEOUT_PERIOD = 10 #in seconds
 
-    def __init__ (self, network, tpdo_callback_mappings):
+    def __init__ (self, network):
         self.nodes_list = {}
         self.network = network
         self.__reset_required = False
-        self.tpdo_mapping = tpdo_callback_mappings
-        
 
     def update_node_list (self):
         for node in self.network:
@@ -85,26 +83,6 @@ class NmtHandler (object):
                         timestamp= self.network [node].nmt.timestamp,
                         state= self.network [node].nmt.state,
                         node_id = node)
-
-    def add_tpdo_callback (self, node, module_type):
-        node.tpdo.read()
-        if module_type == "SwitchModule":
-            for i in range (1, 3):
-                node.tpdo[i].add_callback (self.tpdo_mapping ["SwitchModule"])
-        
-        elif module_type == "EnableControlUnit":
-            for i in range (1, 3):
-                node.tpdo[i].add_callback (self.tpdo_mapping ["EnableControlUnit"])
-
-        elif module_type == "CameraLaserModule":
-            for i in range (1, 10):
-                node.tpdo[i].add_callback (self.tpdo_mapping ["CameraLaserModule"])
-
-        else:
-            logging.warning (f'No TPDO callbacks are available for {module_type}')
-
-
-      
 
     def check_for_errors (self):
         self.errors_to_report = {}
@@ -132,7 +110,7 @@ class NmtHandler (object):
                 error_node.clear () 
                 continue
 
-            #if timedout, restart the bus
+            #if timedout, restart the bus; node has gone offline 
             elif ((time.time () - network_node.nmt.timestamp) > NmtHandler.CO_HEARTBEAT_TIMEOUT_PERIOD):
                 if not error_node.ignore_for_reset:
                     self.__reset_required = True
@@ -169,10 +147,9 @@ class NmtHandler (object):
             
             #if node was not present but now is, add the tpdo callback for it
             if (error_node.timestamp is None) and (network_node.nmt.timestamp is not None) :
-                self.add_tpdo_callback (network_node, )
-            
-
-
+                logging.info (f"Node {network_node.id} joined the bus")
+                network_node.tpdo.read ()
+                
 
             #store current states in the object
             error_node.set_new_states(state= network_node.nmt.state, timestamp=network_node.nmt.timestamp)
@@ -183,7 +160,8 @@ class NmtHandler (object):
 
             restart_can_bus ()
         
-        if (self.errors_to_report):
-            return ({'error': self.errors_to_report})
+        if self.errors_to_report:
+            return ({'errors': self.errors_to_report})
         else:
-            return None
+            return ({})
+
