@@ -33,7 +33,7 @@ setup(
     install_requires=install_depends,
     entry_points={
         'console_scripts': [
-            'COHI = cohi.main:main',
+            'COHI = cohi.main:main'
         ],
     }
 )

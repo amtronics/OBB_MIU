@@ -15,98 +15,111 @@ Date      	By	Comments
 # -*- coding:utf-8 -*-
 
 # boilerplate for application startup:
-import argparse, logging, os, logging.handlers
+import argparse
+import logging
+import os
+import logging.handlers
 import multiprocessing as mp
-import queue, time
+import queue
+import time
 import cohi.CO as canIf
 import cohi.HUMS as pcIf
 
 
 def parseArgs():
-  '''Sets up argument parser for command line arguments and generates help text for -h/--help args'''
-  # configure parser
-  parser = argparse.ArgumentParser(description='Application Title Here')
-  parser.add_argument('--logging', metavar='logging-level', choices=['debug','info','warning','error','critical'], default='info', help='sets the logging level')
-  
-  # actually parse the arguments
-  args = parser.parse_args()
-      
-  return args
+    '''Sets up argument parser for command line arguments and generates help text for -h/--help args'''
+    # configure parser
+    parser = argparse.ArgumentParser(description='Application Title Here')
+    parser.add_argument('--logging', metavar='logging-level', choices=[
+                        'debug', 'info', 'warning', 'error', 'critical'], default='info', help='sets the logging level')
+
+    # actually parse the arguments
+    args = parser.parse_args()
+
+    return args
 
 
 # This is the listener process top-level loop: wait for logging events
 # (LogRecords)on the queue and handle them
-def listener_process(q, loglevel, process_list):
+def listener_process(q, loglevel):
     # update logging configuration:
-    logging.getLogger().setLevel( loglevel ) 
-    
+    logging.getLogger().setLevel(loglevel)
+
     # set up the log message format to give the date/time and the severity, as well as the actual message
-    logging.basicConfig(format='[%(asctime)s][%(levelname)s][%(processName)s] %(message)s')
+    logging.basicConfig(
+        format='[%(asctime)s][%(levelname)s][%(processName)s] %(message)s')
 
-    logging.info ("Listener Process Started")
+    log_handler = logging.StreamHandler()
+    # log_formatter = logging.Formatter(
+    #     "%(asctime)s [%(threadName)-12.12s] [%(levelname)-5.5s]  %(message)s")
+    # log_handler.setFormatter(log_formatter)
 
-    while processes_alive(process_list):
-        try:
-            record = q.get(True, 1) #block for 1 sec
-            logger = logging.getLogger(record.name)
-            logger.handle(record)  # No level or filter logic applied - just do it!
-        except queue.Empty:
-          pass
-        except KeyboardInterrupt:
-          logging.warning ("Terminating all processes, might lose data!")
-          for i in process_list:
-            i.terminate ()
-          break
-          
-        except Exception as k:
-          logging.exception (k)
+    queue_listener = logging.handlers.QueueListener(q, log_handler)
+    queue_listener.start()
+
+    logging.info("Listener Process Started")
+
+    return queue_listener
 
 
 def processes_alive(processes=[]):
-  alive = 0
-  for p in processes:
-    alive = alive+1 if p.is_alive() else alive
+    # alive = 0
+    # for p in processes:
+    #     alive = alive+1 if p.is_alive() else alive
 
-  return alive
+    return sum([1 for p in processes if p.is_alive()])
 
 
 def main():
-  # parse arguments, then go off and do what we're here for:
-  args = parseArgs() 
-  loglevel = getattr( logging, args.logging.upper() ) 
-  
-  #print('parent process:', os.getppid())
-  #print('process id:', os.getpid())
+    # parse arguments, then go off and do what we're here for:
+    args = parseArgs()
+    loglevel = getattr(logging, args.logging.upper())
 
-  logQ = mp.Queue()
-  toHums = mp.Queue ()
-  fromHums = mp.Queue ()
+    # Log to std error for multiprocessing. Can aid debugging issues
+    # mp.log_to_stderr(logging.DEBUG)
 
- # LISTENER_process = mp.Process(target=listener_process, args=(logQ, loglevel, ))
-  HUMS_process = mp.Process(target= pcIf.process, args=(toHums, fromHums, logQ, loglevel))
-  CO_process = mp.Process(target= canIf.process, args=(toHums, fromHums, logQ, loglevel))
+    #print('parent process:', os.getppid())
+    #print('process id:', os.getpid())
 
-#  LISTENER_process.start()
-  CO_process.start()
-  HUMS_process.start()
+    logQ = mp.Queue()
+    toHums = mp.Queue()
+    fromHums = mp.Queue()
 
-  #this will keep on printing until at least one process is alive.
-  #It terminates when all processes are dead so no need for a join()
-  listener_process(logQ, loglevel, [HUMS_process, CO_process])
+    CONFIG_PATH = os.path.join("config")
+    CONFIG_FILE_NAME = "true_trak.json"
 
-  #HUMS_process.join()
-  #CO_process.join()
+    config_file_path = os.path.join(CONFIG_PATH, CONFIG_FILE_NAME)
 
-  return
+    HUMS_process = mp.Process(target=pcIf.process, args=(
+        toHums, fromHums, logQ, loglevel, config_file_path))
+    CO_process = mp.Process(target=canIf.process, args=(
+        toHums, fromHums, logQ, loglevel))
+
+    # CO_process.start()
+    HUMS_process.start()
+
+    # this will keep on printing until at least one process is alive.
+    # It terminates when all processes are dead so no need for a join()
+    log_listener = listener_process(logQ, loglevel)
+
+    try:
+        while processes_alive([HUMS_process, CO_process]):
+            # Simple infinite loop
+            time.sleep(2)
+    except KeyboardInterrupt:
+        pass
+
+    HUMS_process.join()
+    # CO_process.join()
+    log_listener.stop()
 
 
-  
-# catch handler for if we're invoked as 
+# catch handler for if we're invoked as
 #
 #   python <script_name>.py
 #
 if __name__ == '__main__':
-  main()
-  
+    main()
+
 
 # eof
