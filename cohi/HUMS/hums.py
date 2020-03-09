@@ -107,9 +107,6 @@ if __name__ == "__main__":
 
     queue_listener = logging.handlers.QueueListener(log_queue, log_handler)
 
-    # logger = logging.getLogger()
-    # logger.addHandler(queue_listener)
-
     CONFIG_PATH = os.path.join("..", "..", "config")
     CONFIG_FILE_NAME = "true_trak.json"
 
@@ -141,25 +138,6 @@ if __name__ == "__main__":
             break
         except Exception:
             pass
-
-    # if not output_queue.empty():
-    #     print("Clearing output queue")
-    # while not output_queue.empty():
-    #     output_queue.get(False)
-
-    # if not input_queue.empty():
-    #     print("Clearing input queue")
-    # while not input_queue.empty():
-    #     input_queue.get(False)
-
-    # if not log_queue.empty():
-    #     print("Clearing log queue")
-    # count = 0
-    # while not log_queue.empty():
-    #     print(count)
-    #     log_queue.get(False)
-    #     count+=1
-        
 
     queue_listener.stop()
     print("Terminate:",p.join())
