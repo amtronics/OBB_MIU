@@ -14,7 +14,7 @@ install_depends = ['canopen']     # cross-platform packages
 setup(
     name='CANopen-HUMS interface',
 	url='www.balfourbeatty.com',
-    version='0.0.1',
+    version='0.1.0',
     description='CANopen/Hums Interface for MIU ',
     author="Amin Gholamzadeh",
     author_email= "amin.gholamzadeh@balfourbeatty.com",

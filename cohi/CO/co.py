@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Mar 06 2020
+Last Modified: Mon Mar 09 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -32,8 +32,40 @@ def log_config(queue, level):
     # send all messages, for demo; no other level or filter logic applied.
     root.setLevel(level)
 
-    logging.getLogger ("canopen").setLevel (logging.WARNING)
+    #logging.getLogger ("canopen").setLevel (logging.WARNING)
 
+
+def process_commands (hums_command):
+    '''
+    Param @hums_command: a dictionary with name and value of channels to change
+    '''
+    #Create a dict of RPDOs that need to be sent after this:
+    rpdos_to_transmit = {}
+
+    rpdo_map = process_commands.rpdo_map
+    network = process_commands.network 
+    
+    for command_name, command_value in hums_command.items():
+        try:
+            node_id = int (rpdo_map [command_name]['node'])
+            channel_name = rpdo_map [command_name]['channel']
+            rpdo_number = int (rpdo_map [command_name]['rpdo'])
+        except Exception as k:
+            logging.exception (k)
+
+        if node_id not in rpdos_to_transmit:
+            rpdos_to_transmit [node_id] = []
+
+        if rpdo_number not in rpdos_to_transmit [node_id]:
+            rpdos_to_transmit [node_id].append (rpdo_number)
+
+        network [node_id].rpdo [rpdo_number][channel_name].raw = command_value
+
+    for node_id in rpdos_to_transmit:
+        for rpdo_id in rpdos_to_transmit [node_id]:
+            network [node_id].rpdo [rpdo_id].transmit () 
+     
+        
 
 def process(tohumsQ, fromhumsQ, logQ, loglevel):
     log_config(logQ, loglevel)
@@ -48,8 +80,8 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
     elif _plat == 'Windows':
         co_network.connect(bustype='kvaser', channel=0, bitrate=500000)
 
-    logging.info ("sleeping for 5 seconds to scan the bus...")
-    time.sleep (5)
+    logging.info ("sleeping for 2 seconds to scan the bus...")
+    time.sleep (2)
 
     co_big_object   =   ConfigDictionary(POD_CONFIG_PATH)
     nmt_handler     =   NmtHandler(co_network)
@@ -60,12 +92,14 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
         absent_nodes = set (ids_in_config) - set(co_network.scanner.nodes) 
         logging.warning (f"Not all nodes present on the bus, absent nodes are: {absent_nodes}")
 
+    process_commands.rpdo_map = co_big_object.rpdo_map  #get the FromHums RPDO mapping for the commands and pass it to the function
+    process_commands.network = co_network
 
     for node_id, node_type in co_big_object.nodes_in_config.items():
         try:
             eds_path = co_big_object.eds_path [node_type]
-        except Exception as k:
-            logging.exception (k)
+        except FileNotFoundError:
+            logging.warning ("invalid EDS file path")
             continue
 
         this_node = canopen.RemoteNode (node_id, eds_path) 
@@ -75,10 +109,15 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
         try:
             co_big_object.add_tpdo_callback (this_node)
             this_node.tpdo.read()
-
-        except Exception as k:
+        except Exception:
             logging.warning (f'{node_type} at {node_id} not available for TPDO mapping')
-                
+        else:
+            try:
+                this_node.rpdo.read()
+            except Exception:
+                logging.warning (f'{node_type} at {node_id} not available for RPDO mapping')
+
+
     #updates list of nodes we monitor based on nodes added to the network
     #hence it needs to be called after all nodes are added to the network
     nmt_handler.update_node_list () 
@@ -110,13 +149,19 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
                 #This is so that we dont keep sending data from a 'dead' node
                 msg.clear ()
 
+                process_commands ({
+                    "ecu_power_state": 1,
+                    "daq_power_state": 1,
+                    "clu_camera_supply_state": 1,
+                    "clu_laser_supply_state": 1})
+
             try:
                 hums_command = fromhumsQ.get_nowait ()
             except queue.Empty:
                 pass
             else:
                 #process this 
-                #co_big_object.process_commands (hums_command)
+                process_commands (hums_command)
                 pass
             
             time.sleep (0.5) #relax, CPU!

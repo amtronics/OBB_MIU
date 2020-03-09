@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Mar 06 2020
+Last Modified: Mon Mar 09 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -149,6 +149,7 @@ class NmtHandler (object):
             if (error_node.timestamp is None) and (network_node.nmt.timestamp is not None) :
                 logging.info (f"Node {network_node.id} joined the bus")
                 network_node.tpdo.read ()
+                network_node.rpdo.read ()
                 
 
             #store current states in the object

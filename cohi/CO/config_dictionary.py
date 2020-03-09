@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Mar 06 2020
+Last Modified: Mon Mar 09 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -42,7 +42,7 @@ class ConfigDictionary (object):
          
     def config_checker (self):
 
-        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling']
+        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling', 'FromHums']
         for k in keywords:
             if k not in self.__configjson:
                 raise (InvalidConfigError(f"{k} not present"))
@@ -66,13 +66,11 @@ class ConfigDictionary (object):
             mod = self.__configjson[module_type]
             for node_number in mod['Nodes']:
                 try:
-                    canId = (int(node_number)-1) +  mod['CANIdOffset']  #json is 1-indexed. CAN-ids are 0-indexed
+                    canId = int(node_number) 
                     self.nodes_in_config [canId] = module_type
 
-                except KeyError:
-                    raise (InvalidConfigError(f'{module_type}[CANIdOffset] not present'))
                 except Exception as k:
-                    raise (InvalidConfigError(f'{module_type}[CANIdOffset] not valid'))
+                    raise (InvalidConfigError(f'{module_type}- Node number {node_number} not valid'))
                 
                 node = mod['Nodes'][node_number]
 
@@ -100,6 +98,8 @@ class ConfigDictionary (object):
         self.scaling = self.__configjson ['Scaling']
         self.eds_path = self.__configjson ["EDSPaths"]
         self.update_rate =  self.__configjson ["UpdateRate"]
+        self.rpdo_map = self.__configjson ['FromHums']
+
 
     def channel_mapper (self, mapping, message):
         ''''
@@ -160,12 +160,15 @@ class ConfigDictionary (object):
             tpdo_id = str(message.cob_id >> 8)
         else:
             #CLU TPDOs 3-9
-            assert ("CameraLaserUnit" in self.__configjson and 'CANIdOffset' in self.__configjson["CameraLaserUnit"] )
-            node_id = ((message.cob_id >> 4) & (0x7)) + self.__configjson["CameraLaserUnit"]['CANIdOffset']
+            # get the lowest node-id of a clu unit from config
+            clu_can_id_offset = min (
+                [i for i in self.nodes_in_config if (
+                    self.nodes_in_config[i] == 'CameraLaserUnit')
+                ])
+                
+            node_id = ((message.cob_id >> 4) & (0x7)) + clu_can_id_offset
             tpdo_id = str((message.cob_id & 0xF) + 3)
-
-            
-
+           
 
         logging.debug (f'TPDO {tpdo_id} from {node_id}')
         mapping = self._tpdo_mapping [node_id][tpdo_id]       
@@ -182,3 +185,4 @@ class ConfigDictionary (object):
         #692	TPDO5          693	TPDO6          694	TPDO7          695	TPDO8  
         #696	TPDO9   ...
         
+            

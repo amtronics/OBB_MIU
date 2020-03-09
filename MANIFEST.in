@@ -1,2 +1,2 @@
 global-exclude *.pyc
-graft OD
+graft config

@@ -1,5 +1,5 @@
 [FileInfo]
-FileName=_project.eds
+FileName=clu.eds
 FileVersion=0
 FileRevision=5
 LastEDS=
@@ -8,8 +8,8 @@ Description=NMT CLU
 CreationTime=3:52PM
 CreationDate=07-03-2019
 CreatedBy=Amin Gholamzadeh
-ModificationTime=9:54AM
-ModificationDate=02-07-2020
+ModificationTime=3:11PM
+ModificationDate=03-09-2020
 ModifiedBy=Amin Gholamzadeh
 
 [DeviceInfo]
@@ -32,7 +32,7 @@ Granularity=8
 DynamicChannelsSupported=0
 CompactPDO=0
 GroupMessaging=0
-NrOfRXPDO=1
+NrOfRXPDO=2
 NrOfTXPDO=9
 LSS_Supported=0
 ;LSS_Type=Server
@@ -125,7 +125,7 @@ DefaultValue=0x00000000
 PDOMapping=0
 
 [OptionalObjects]
-SupportedObjects=41
+SupportedObjects=43
 1=0x1002
 2=0x1003
 3=0x1005
@@ -145,28 +145,30 @@ SupportedObjects=41
 17=0x1029
 18=0x1200
 19=0x1400
-20=0x1600
-21=0x1800
-22=0x1801
-23=0x1802
-24=0x1803
-25=0x1804
-26=0x1805
-27=0x1806
-28=0x1807
-29=0x1808
-30=0x1A00
-31=0x1A01
-32=0x1A02
-33=0x1A03
-34=0x1A04
-35=0x1A05
-36=0x1A06
-37=0x1A07
-38=0x1A08
-39=0x1F50
-40=0x1F51
-41=0x1F80
+20=0x1401
+21=0x1600
+22=0x1601
+23=0x1800
+24=0x1801
+25=0x1802
+26=0x1803
+27=0x1804
+28=0x1805
+29=0x1806
+30=0x1807
+31=0x1808
+32=0x1A00
+33=0x1A01
+34=0x1A02
+35=0x1A03
+36=0x1A04
+37=0x1A05
+38=0x1A06
+39=0x1A07
+40=0x1A08
+41=0x1F50
+42=0x1F51
+43=0x1F80
 
 [1002]
 ParameterName=Manufacturer status register
@@ -618,10 +620,43 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x80000200+$NODEID
+DefaultValue=$NODEID+0x200
 PDOMapping=0
 
 [1400sub2]
+ParameterName=transmission type
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0005
+AccessType=rw
+DefaultValue=255
+PDOMapping=0
+
+[1401]
+ParameterName=RPDO communication parameter
+ObjectType=0x9
+;StorageLocation=ROM
+SubNumber=0x3
+
+[1401sub0]
+ParameterName=max sub-index
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0005
+AccessType=ro
+DefaultValue=2
+PDOMapping=0
+
+[1401sub1]
+ParameterName=COB-ID used by RPDO
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=$NODEID+0x300
+PDOMapping=0
+
+[1401sub2]
 ParameterName=transmission type
 ObjectType=0x7
 ;StorageLocation=ROM
@@ -642,7 +677,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0005
 AccessType=rw
-DefaultValue=2
+DefaultValue=3
 PDOMapping=0
 
 [1600sub1]
@@ -651,7 +686,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x00000000
+DefaultValue=0x22180108
 PDOMapping=0
 
 [1600sub2]
@@ -660,7 +695,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x00000000
+DefaultValue=0x22180208
 PDOMapping=0
 
 [1600sub3]
@@ -669,7 +704,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x00000000
+DefaultValue=0x22180320
 PDOMapping=0
 
 [1600sub4]
@@ -709,6 +744,93 @@ DefaultValue=0x00000000
 PDOMapping=0
 
 [1600sub8]
+ParameterName=mapped object 8
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1601]
+ParameterName=RPDO mapping parameter
+ObjectType=0x9
+;StorageLocation=ROM
+SubNumber=0x9
+
+[1601sub0]
+ParameterName=Number of mapped objects
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0005
+AccessType=rw
+DefaultValue=3
+PDOMapping=0
+
+[1601sub1]
+ParameterName=mapped object 1
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x22180408
+PDOMapping=0
+
+[1601sub2]
+ParameterName=mapped object 2
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x22180508
+PDOMapping=0
+
+[1601sub3]
+ParameterName=mapped object 3
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x22180620
+PDOMapping=0
+
+[1601sub4]
+ParameterName=mapped object 4
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1601sub5]
+ParameterName=mapped object 5
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1601sub6]
+ParameterName=mapped object 6
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1601sub7]
+ParameterName=mapped object 7
+ObjectType=0x7
+;StorageLocation=ROM
+DataType=0x0007
+AccessType=rw
+DefaultValue=0x00000000
+PDOMapping=0
+
+[1601sub8]
 ParameterName=mapped object 8
 ObjectType=0x7
 ;StorageLocation=ROM
@@ -2825,7 +2947,7 @@ PDOMapping=1
 ParameterName=laser1_set_power
 ObjectType=0x7
 ;StorageLocation=RAM
-DataType=0x0005
+DataType=0x0007
 AccessType=rw
 DefaultValue=0
 PDOMapping=1
@@ -2852,7 +2974,7 @@ PDOMapping=1
 ParameterName=laser2_set_power
 ObjectType=0x7
 ;StorageLocation=RAM
-DataType=0x0005
+DataType=0x0007
 AccessType=rw
 DefaultValue=0
 PDOMapping=1

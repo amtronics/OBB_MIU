@@ -15,9 +15,9 @@
     },
 
     "EDSPaths": {
-        "SwitchModule": "C:/CodeRepository/NMT/NMT_MIU/config/SM/_project.eds",
-        "CameraLaserUnit": "C:/CodeRepository/NMT/NMT_MIU/config/CLU/_project.eds",
-        "EnableControlUnit": "C:/CodeRepository/NMT/NMT_MIU/config/ECU/_project.eds"
+        "SwitchModule": "C:/CodeRepository/NMT/NMT_MIU/config/sm.eds",
+        "CameraLaserUnit": "C:/CodeRepository/NMT/NMT_MIU/config/clu.eds",
+        "EnableControlUnit": "C:/CodeRepository/NMT/NMT_MIU/config/ecu.eds"
     },
 	
 	"Scaling": { 
@@ -36,9 +36,8 @@
 	},
 
     "SwitchModule": {
-		"CANIdOffset": 8,
         "Nodes": {
-            "1": {
+            "8": {
                 "tpdo": {
                     "1": {
                         "SM_TX.switch_lines": ["ecu_power_state", "daq_power_state", "clu_camera_supply_state", "clu_laser_supply_state"],
@@ -53,9 +52,11 @@
                         "SM_TX.current1": "ecu_power_current", "SM_TX.current2":"daq_power_current", 
                         "SM_TX.current3":"clu_camera_supply_current", "SM_TX.current4":"clu_laser_supply_current"
                     }
+                },
+                "rpdo": {
                 }
             },
-            "2": {
+            "9": {
                 "tpdo": {
                     "1": {
                         "SM_TX.switch_lines": ["left_camera_heater_power_state", "left_glass_heater_power_state", "left_enclosure_heater_power_state", null],
@@ -70,9 +71,11 @@
                         "SM_TX.current1": "left_camera_heater_power_current", "SM_TX.current2":"left_glass_heater_power_current", 
                         "SM_TX.current3":"left_enclosure_heater_power_current", "SM_TX.current4": null
                     }
+                },
+                "rpdo": {
                 }
             },
-            "3": {
+            "10": {
                 "tpdo": {
                     "1": {
                         "SM_TX.switch_lines": ["right_enclosure_heater_power_state", "right_glass_heater_power_state", "right_camera_heater_power_state", null],
@@ -87,6 +90,8 @@
                         "SM_TX.current1": "right_enclosure_heater_power_current", "SM_TX.current2":"right_glass_heater_power_current", 
                         "SM_TX.current3":"right_camera_heater_power_current", "SM_TX.current4": null
                     }
+                },
+                "rpdo": {
                 }
             }
         }
@@ -94,9 +99,8 @@
     
 
     "EnableControlUnit": {
-		"CANIdOffset": 24,
         "Nodes": {
-            "1": {
+            "24": {
                 "tpdo": {
                     "1": {
                         "ECU_TX.digitals": ["pc_enable_state", "tacho_simulation_direction"], 
@@ -117,9 +121,8 @@
     },
 
     "CameraLaserUnit": {
-		"CANIdOffset": 16,
         "Nodes": {
-            "1": {
+            "16": {
                 "tpdo": {
                     "1": {
                         "CLU_TX.digitals": ["left_laser_fault_state", null, "camera_power_in_state", null, 
@@ -162,18 +165,27 @@
     },
 
 
-    "FromHums": {
-        "left_camera_heater_power_state": {"node_id":2, "channel_name":"SM_RX.switch_lines", "bit_position": 0},
-        "left_glass_heater_power_state" :{"node_id":2, "channel_name":"SM_RX.switch_lines", "bit_position": 1},
-        "left_enclosure_heater_power_state":{"node_id":2, "channel_name":"SM_RX.switch_lines", "bit_position": 2},
+    "FromHums": {   
+        "ecu_power_state": {"node":"8", "channel": "SM_RX.switch_line_1", "rpdo": "1"}, 
+        "daq_power_state": {"node":"8", "channel": "SM_RX.switch_line_2", "rpdo": "1"}, 
+        "clu_camera_supply_state": {"node":"8", "channel": "SM_RX.switch_line_3", "rpdo": "1"}, 
+        "clu_laser_supply_state": {"node":"8", "channel": "SM_RX.switch_line_4", "rpdo": "1"},
         
-        "right_camera_heater_power_state":{"node_id":3, "channel_name":"SM_RX.switch_lines", "bit_position": 2},
-        "right_glass_heater_power_state":{"node_id":3, "channel_name":"SM_RX.switch_lines", "bit_position": 1},
-        "right_enclosure_heater_power_state":{"node_id":3, "channel_name":"SM_RX.switch_lines", "bit_position": 0},
+        "left_camera_heater_power_state": {"node":"9", "channel": "SM_RX.switch_line_1", "rpdo": "1"},
+        "left_glass_heater_power_state": {"node":"9", "channel":"SM_RX.switch_line_2", "rpdo": "1"},
+        "left_enclosure_heater_power_state": {"node":"9", "channel": "SM_RX.switch_line_3", "rpdo": "1"},
 
-        "clu_laser_power_state":{"node_id":1, "channel_name":"SM_RX.switch_lines", "bit_position": 3},
-        "clu_camera_power_state":{"node_id":1, "channel_name":"SM_RX.switch_lines", "bit_position": 2},
-        "daq_power_state":{"node_id":1, "channel_name":"SM_RX.switch_lines", "bit_position": 1},
-        "ecu_power_state":{"node_id":1, "channel_name":"SM_RX.switch_lines", "bit_position": 0}
+        "right_enclosure_heater_power_state": {"node":"10", "channel": "SM_RX.switch_line_1", "rpdo": "1"},
+        "right_glass_heater_power_state": {"node":"10", "channel":"SM_RX.switch_line_2", "rpdo": "1"},
+        "right_camera_heater_power_state": {"node":"10", "channel": "SM_RX.switch_line_3", "rpdo": "1"},
+
+        "right_laser_control.request_laser_status":{"node":"16", "channel":"CLU_RX.laser1_req_status", "rpdo": "1"},
+        "right_laser_control.laser_state":{"node":"16", "channel":"CLU_RX.laser1_set_state", "rpdo": "1"},
+        "right_laser_control.laser_class_rating":{"node":"16", "channel":"CLU_RX.laser1_set_power", "rpdo": "1"},
+        "left_laser_control.request_laser_status":{"node":"16", "channel":"CLU_RX.laser2_req_status", "rpdo": "2"},
+        "left_laser_control.laser_state":{"node":"16", "channel":"CLU_RX.laser2_set_state", "rpdo": "2"},
+        "left_laser_control.laser_class_rating":{"node":"16", "channel":"CLU_RX.laser2_set_power", "rpdo": "2"},
+
+        "pc_enable_state":{"node":"24", "channel":"ECU_RX.pc_enable", "rpdo": "1"}
         }
 }
