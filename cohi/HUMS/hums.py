@@ -22,10 +22,10 @@ import time
 from multiprocessing.queues import Empty
 import threading as th
 
-from .udp_client import AsyncReceiver, Receiver, ProtobufRequestHandler
-from .udp_server import UdpTransmitter
-from .config import load_config
-from .type_utilities import load_type
+from cohi.HUMS.udp_client import AsyncReceiver, Receiver, ProtobufRequestHandler
+from cohi.HUMS.udp_server import UdpTransmitter
+from cohi.HUMS.config import load_config
+from cohi.HUMS.type_utilities import load_type
 
 
 def log_config(queue, level):
@@ -79,8 +79,11 @@ def process(transmit_queue, receive_queue, log_queue, loglevel, config_file_path
             while True:
                 try:
                     status_msg = transmit_queue.get(True, 0.5)
-                    # process this
                     logging.debug("Processing status message: %s", status_msg)
+
+                    # Populate status message from dictionary
+                    
+
                     transmitter.send(status_msg.SerializeToString())
                 except Empty:
                     pass
@@ -94,6 +97,7 @@ def process(transmit_queue, receive_queue, log_queue, loglevel, config_file_path
 if __name__ == "__main__":
     import multiprocessing as mp
     from udp_server import generator
+    from sys import argv
 
     input_queue = mp.Queue()
     output_queue = mp.Queue()
@@ -107,12 +111,13 @@ if __name__ == "__main__":
 
     queue_listener = logging.handlers.QueueListener(log_queue, log_handler)
 
-    CONFIG_PATH = os.path.join("..", "..", "config")
-    CONFIG_FILE_NAME = "true_trak.json"
+    if len(argv) < 2:
+        CONFIG_PATH = os.path.join("..", "..", "config")
+        CONFIG_FILE_NAME = "true_trak.json"
+        config_file_path = os.path.join(CONFIG_PATH, CONFIG_FILE_NAME)
+    else:
+        config_file_path = argv[1]
 
-    config_file_path = os.path.join(CONFIG_PATH, CONFIG_FILE_NAME)
-
-    # process(input_queue, output_queue, log_queue, loglevel, config_file_path)
     p = mp.Process(target=process, args=(
         input_queue, output_queue, log_queue, loglevel, config_file_path))
     p.start()
@@ -139,5 +144,5 @@ if __name__ == "__main__":
         except Exception:
             pass
 
+    logging.info("Terminate:",p.join())
     queue_listener.stop()
-    print("Terminate:",p.join())

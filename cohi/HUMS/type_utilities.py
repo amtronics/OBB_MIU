@@ -34,16 +34,3 @@ def load_type(message_type):
         logging.debug("Failed to parse: %s because %s", message_type, ex)
 
     return None
-
-
-def update_proto_from_dict(descriptor, property_dict):
-    pass
-
-# def search_for_type_in_module(module_name, type_name):
-#     try:
-#         module = import_module(module_name)
-#         for mod in iter_modules:
-
-
-#     except Exception as ex:
-#         logging.error("Failed to load module %s", module_name)
