@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 09 2020
+Last Modified: Tue Mar 10 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -16,14 +16,13 @@ Date      	By	Comments
 
 import logging, os, logging.handlers
 import canopen, platform
-import time, queue
+import time, queue, os
 
-from cohi.CO.config_dictionary import ConfigDictionary 
+from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage
 from cohi.CO.error_handler import NmtHandler
 
 ## Putting CO Configs here  for now
 CO_SYNC_INTERVAL = 0.5 #seconds
-POD_CONFIG_PATH =  "C:/CodeRepository/NMT/NMT_MIU/config/pod_config.json"
 
 def log_config(queue, level):
     h = logging.handlers.QueueHandler(queue)  # Just the one handler needed
@@ -31,8 +30,8 @@ def log_config(queue, level):
     root.addHandler(h)
     # send all messages, for demo; no other level or filter logic applied.
     root.setLevel(level)
+    logging.getLogger ("canopen").setLevel (logging.WARNING)
 
-    #logging.getLogger ("canopen").setLevel (logging.WARNING)
 
 
 def process_commands (hums_command):
@@ -50,16 +49,23 @@ def process_commands (hums_command):
             node_id = int (rpdo_map [command_name]['node'])
             channel_name = rpdo_map [command_name]['channel']
             rpdo_number = int (rpdo_map [command_name]['rpdo'])
+        except Exception:
+            logging.warning (f'[{command_name}] not in configuration')
+            continue
+        
+        try:
+            network [node_id].rpdo [rpdo_number][channel_name].raw = command_value
         except Exception as k:
-            logging.exception (k)
+            #unknown exception
+            logging.debug (f'Node {node_id} RPDOs Not loaded, possibly because node is absent. Command is not processed')            
+            continue
+        else:
+            if node_id not in rpdos_to_transmit:
+                rpdos_to_transmit [node_id] = []
 
-        if node_id not in rpdos_to_transmit:
-            rpdos_to_transmit [node_id] = []
-
-        if rpdo_number not in rpdos_to_transmit [node_id]:
-            rpdos_to_transmit [node_id].append (rpdo_number)
-
-        network [node_id].rpdo [rpdo_number][channel_name].raw = command_value
+            if rpdo_number not in rpdos_to_transmit [node_id]:
+                rpdos_to_transmit [node_id].append (rpdo_number)
+       
 
     for node_id in rpdos_to_transmit:
         for rpdo_id in rpdos_to_transmit [node_id]:
@@ -67,7 +73,7 @@ def process_commands (hums_command):
      
         
 
-def process(tohumsQ, fromhumsQ, logQ, loglevel):
+def process(tohumsQ, fromhumsQ, logQ, loglevel, eds_dir_path, config_path):
     log_config(logQ, loglevel)
     logging.info ("Starting CANopen Process")
 
@@ -83,7 +89,8 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
     logging.info ("sleeping for 2 seconds to scan the bus...")
     time.sleep (2)
 
-    co_big_object   =   ConfigDictionary(POD_CONFIG_PATH)
+    hums_message    =   HUMSMessage ()
+    co_big_object   =   ConfigDictionary(config_path, hums_message)
     nmt_handler     =   NmtHandler(co_network)
 
     #check to see if all nodes are present as per config
@@ -97,12 +104,15 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
 
     for node_id, node_type in co_big_object.nodes_in_config.items():
         try:
-            eds_path = co_big_object.eds_path [node_type]
-        except FileNotFoundError:
-            logging.warning ("invalid EDS file path")
+            eds_file_name = co_big_object.eds_file [node_type]
+            eds_full_path = os.path.join (eds_dir_path, eds_file_name)
+            if not os.path.isfile(eds_full_path):
+                raise FileNotFoundError
+        except Exception as k:
+            logging.warning (f'{k} for {node_type}')
             continue
 
-        this_node = canopen.RemoteNode (node_id, eds_path) 
+        this_node = canopen.RemoteNode (node_id, eds_full_path) 
         co_network.add_node (this_node)
         
         # Add the TPDO callbacks         
@@ -116,7 +126,6 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
                 this_node.rpdo.read()
             except Exception:
                 logging.warning (f'{node_type} at {node_id} not available for RPDO mapping')
-
 
     #updates list of nodes we monitor based on nodes added to the network
     #hence it needs to be called after all nodes are added to the network
@@ -133,27 +142,22 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel):
                 last = time.monotonic()
     
                 ### send protobuff to tohumsQ ###
-                # Get status message
-                msg = co_big_object.status_message
 
                 #Get Error Message
-                error = nmt_handler.check_for_errors()
+                errors = nmt_handler.check_for_errors()
 
-                #Update Status Message with error message
-                msg.update (error)
+                #Update hums Message with error message
+                hums_message.errors = errors
+
+                # Get status message
+                msg = hums_message.get_message ()
 
                 #Send Message
                 tohumsQ.put (msg.copy())
 
                 #clear the message; this clears it from co_big_object 
                 #This is so that we dont keep sending data from a 'dead' node
-                msg.clear ()
-
-                process_commands ({
-                    "ecu_power_state": 1,
-                    "daq_power_state": 1,
-                    "clu_camera_supply_state": 1,
-                    "clu_laser_supply_state": 1})
+                hums_message.clear ()
 
             try:
                 hums_command = fromhumsQ.get_nowait ()

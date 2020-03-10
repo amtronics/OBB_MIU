@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 09 2020
+Last Modified: Tue Mar 10 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -42,7 +42,7 @@ class ErrorObject (object):
         self.errorReportCode = ErrorReportCodes.OK
     
     @property
-    def get_message (self):
+    def error_message (self):
         return ({str(self.module): self.errorReportCode.value} )
 
 
@@ -100,7 +100,7 @@ class NmtHandler (object):
                 
                 if nmt_error.errorReportCode != ErrorReportCodes.NO_HEARTBEAT:
                     nmt_error.errorReportCode = ErrorReportCodes.NO_HEARTBEAT
-                    self.errors_to_report.update (nmt_error.get_message)
+                    self.errors_to_report.update (nmt_error.error_message)
                 
 
             #if operational and not timedout, clear errors     
@@ -118,7 +118,7 @@ class NmtHandler (object):
                 
                 if nmt_error.errorReportCode != ErrorReportCodes.HEARTBEAT_TIMEDOUT:
                     nmt_error.errorReportCode = ErrorReportCodes.HEARTBEAT_TIMEDOUT
-                    self.errors_to_report.update (nmt_error.get_message)
+                    self.errors_to_report.update (nmt_error.error_message)
 
 
             #not operational, no problem reset the node!
@@ -133,7 +133,7 @@ class NmtHandler (object):
 
                     if nmt_error.errorReportCode != ErrorReportCodes.NMT_RESET:
                         nmt_error.errorReportCode = ErrorReportCodes.NMT_RESET
-                        self.errors_to_report.update (nmt_error.get_message)
+                        self.errors_to_report.update (nmt_error.error_message)
 
 
                 elif error_node.recovery_state == NodeRecoveryState.SEND_BUS_RESET:  
@@ -148,8 +148,11 @@ class NmtHandler (object):
             #if node was not present but now is, add the tpdo callback for it
             if (error_node.timestamp is None) and (network_node.nmt.timestamp is not None) :
                 logging.info (f"Node {network_node.id} joined the bus")
-                network_node.tpdo.read ()
-                network_node.rpdo.read ()
+                try:
+                    network_node.tpdo.read ()
+                    network_node.rpdo.read ()
+                except Exception:
+                    logging.warning (f'{network_node.id} cannot be added to PDO mappings')
                 
 
             #store current states in the object

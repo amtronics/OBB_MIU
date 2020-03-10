@@ -15,9 +15,9 @@
     },
 
     "EDSPaths": {
-        "SwitchModule": "C:/CodeRepository/NMT/NMT_MIU/config/sm.eds",
-        "CameraLaserUnit": "C:/CodeRepository/NMT/NMT_MIU/config/clu.eds",
-        "EnableControlUnit": "C:/CodeRepository/NMT/NMT_MIU/config/ecu.eds"
+        "SwitchModule": "sm.eds",
+        "CameraLaserUnit": "clu.eds",
+        "EnableControlUnit": "ecu.eds"
     },
 	
 	"Scaling": { 
