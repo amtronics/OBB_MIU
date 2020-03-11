@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Mar 10 2020
+Last Modified: Wed Mar 11 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 1:27:44 pm
@@ -17,7 +17,7 @@ Date      	By	Comments
 # boilerplate for application startup:
 import argparse, logging, os, logging.handlers
 import multiprocessing as mp
-import queue, time
+import queue, time, sys
 import cohi.CO as canIf
 import cohi.HUMS as pcIf
 import pkg_resources 
@@ -46,79 +46,139 @@ def parseArgs():
   return args
 
 
-# This is the listener process top-level loop: wait for logging events
-# (LogRecords)on the queue and handle them
-def listener_process(q, loglevel, process_list):
-    # update logging configuration:
-    logging.getLogger().setLevel( loglevel ) 
-    
-    # set up the log message format to give the date/time and the severity, as well as the actual message
-    logging.basicConfig(format='[%(asctime)s][%(levelname)s][%(processName)s] %(message)s')
-  
-    logging.info ("Listener Process Started")
 
-    num_alive_processes = True
-    while num_alive_processes:
-        num_alive_processes = processes_alive(process_list)
+class processManager (object):
+    CRUCIAL_PROCESS_COUNT = 2
+
+    def __init__ (self, logLevel, logQ):
+        self.log_level = logLevel
+        self.log_q = logQ
+        self.processs_list = []
+        self.toHums_q    = mp.Queue ()
+        self.fromHums_q  = mp.Queue ()
+
+    def configure_logger (self):
+        # update logging configuration:
+        logging.getLogger().setLevel(self.log_level) 
+        
+        # set up the log message format to give the date/time and the severity, as well as the actual message
+        logging.basicConfig(format='[%(asctime)s][%(levelname)s][%(processName)s] %(message)s')
+        logging.info ("Application Started")
+
+    def print_logs (self):
         try:
-            record = q.get(True, 1) #block for 1 sec
+            record = self.log_q.get(True, 1) #block for 1 sec
             logger = logging.getLogger(record.name)
             logger.handle(record)  # No level or filter logic applied - just do it!
-
-            if num_alive_processes < 2:
-              raise KeyboardInterrupt
-            
+        
         except queue.Empty:
-          pass
-        except KeyboardInterrupt:
-          logging.warning ("Terminating all processes, might lose data!")
-          for i in process_list:
-            i.terminate ()
-          break
-          
-        except Exception as k:
-          logging.exception (k)
+            pass
+        
+    def dispatch_processes(self, eds, config) :
+        
+        eventHums   = mp.Event ()
+        eventCo     = mp.Event ()
+        
+        kwargs = {}
+        kwargs ['queues']   = {'fromHums': self.fromHums_q, 'toHums': self.toHums_q, 'log': self.log_q}
+        kwargs ['event']    = eventHums
+        kwargs ['logLevel'] = self.log_level
+        HUMS_process = mp.Process(target= pcIf.process, kwargs= kwargs, daemon= True)
+        
+        kwargs ['paths']    = {'eds': eds, 'config': config}
+        kwargs ['event']    = eventCo
+        CO_process = mp.Process(target= canIf.process, kwargs= kwargs, daemon= True)
+
+        self.processs_list.append((HUMS_process, eventHums))
+        self.processs_list.append((CO_process, eventCo))   
+
+        logging.info ("All Processes Dispatched")
 
 
-def processes_alive(processes=[]):
-  alive = 0
-  for p in processes:
-    alive = alive+1 if p.is_alive() else alive
+    def start_processes(self):
+        
+            for p,event in self.processs_list:
+                if not p.is_alive():
+                    event.set()
+                    time.sleep(1)
+                    p.start()
+                    
+            logging.info ("All Processes Started")
 
-  return alive
+
+    def terminate_program (self):
+
+        for _, e in self.processs_list:
+            e.clear()
+
+        time.sleep (1)
+        #empty Queues
+        while not self.log_q.empty():
+            self.print_logs ()
+
+        while not self.fromHums_q.empty():
+            self.fromHums_q.get_nowait()
+
+        while not self.toHums_q.empty():
+            self.toHums_q.get_nowait()
+            
+        for p, _ in self.processs_list:
+            p.join() 
+
+        logging.info ("all processes gracefully shutdown")
+
+
+    def processes_alive(self):
+        alive = 0
+        for p, _ in self.processs_list:
+            if p.is_alive():
+                alive += 1
+
+        return alive
+
 
 
 def main():
-  # parse arguments, then go off and do what we're here for:
-  args = parseArgs() 
-  loglevel = getattr( logging, args.logging.upper() ) 
-  eds_dir_path = args.eds 
-  config_path = args.config
+    # parse arguments, then go off and do what we're here for:
+    args = parseArgs() 
+    log_level = getattr(logging, args.logging.upper())
+    log_q = mp.Queue()
+    kwargs = {'eds': args.eds , 'config':args.config}
 
-  #print('parent process:', os.getppid())
-  #print('process id:', os.getpid())
+    try:
+        while True:
+            pm = processManager (log_level, log_q)
+            pm.configure_logger ()
+            pm.dispatch_processes (**kwargs)
+            pm.start_processes ()
 
-  logQ = mp.Queue()
-  toHums = mp.Queue ()
-  fromHums = mp.Queue ()
+            alive_process_count = pm.processes_alive ()            
+            while alive_process_count: #if any process is alive
+                if alive_process_count == processManager.CRUCIAL_PROCESS_COUNT:
+                    pm.print_logs ()
 
- # LISTENER_process = mp.Process(target=listener_process, args=(logQ, loglevel, ))
-  HUMS_process = mp.Process(target= pcIf.process, args=(toHums, fromHums, logQ, loglevel))
-  CO_process = mp.Process(target= canIf.process, args=(toHums, fromHums, logQ, loglevel, eds_dir_path, config_path))
+                elif alive_process_count < processManager.CRUCIAL_PROCESS_COUNT:
+                    #stop everything gracefully
+                    pm.terminate_program ()
 
-#  LISTENER_process.start()
-  CO_process.start()
-  HUMS_process.start()
+                else:
+                    raise Exception (f"Invalid number of alive processes [{alive_process_count}]")
 
-  #this will keep on printing until at least one process is alive.
-  #It terminates when all processes are dead so no need for a join()
-  listener_process(logQ, loglevel, [HUMS_process, CO_process])
+                alive_process_count = pm.processes_alive ()
 
-  #HUMS_process.join()
-  #CO_process.join()
+            time.sleep (1)
 
-  return
+    except KeyboardInterrupt:
+        logging.warning ("Terminating all processes, might lose data!")
+        pm.terminate_program ()
+        sys.exit (1)
+            
+    except Exception as k:
+        logging.exception (k)
+        logging.info ("Unknown Exception, Reloading Main Function")
 
+
+    return
 
   
 # catch handler for if we're invoked as 
@@ -126,7 +186,7 @@ def main():
 #   python <script_name>.py
 #
 if __name__ == '__main__':
-  main()
+    main()
   
 
 # eof

@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Mar 10 2020
+Last Modified: Wed Mar 11 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -164,8 +164,6 @@ class NmtHandler (object):
 
             restart_can_bus ()
         
-        if self.errors_to_report:
-            return ({'errors': self.errors_to_report})
-        else:
-            return ({})
-
+        
+        return (self.errors_to_report)
+        

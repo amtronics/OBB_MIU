@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Mar 10 2020
+Last Modified: Wed Mar 11 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -16,7 +16,7 @@ Date      	By	Comments
 
 import logging, os, logging.handlers
 import canopen, platform
-import time, queue, os
+import time, queue, os, sys
 
 from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage
 from cohi.CO.error_handler import NmtHandler
@@ -33,48 +33,16 @@ def log_config(queue, level):
     logging.getLogger ("canopen").setLevel (logging.WARNING)
 
 
+def process(queues, event, logLevel, paths):
+    from_hums_queue = queues ['fromHums']
+    to_hums_queue   = queues ['toHums']
+    log_queue       = queues ['log']
 
-def process_commands (hums_command):
-    '''
-    Param @hums_command: a dictionary with name and value of channels to change
-    '''
-    #Create a dict of RPDOs that need to be sent after this:
-    rpdos_to_transmit = {}
-
-    rpdo_map = process_commands.rpdo_map
-    network = process_commands.network 
+    config_path     = paths ['config']
+    eds_dir_path    = paths ['eds']
     
-    for command_name, command_value in hums_command.items():
-        try:
-            node_id = int (rpdo_map [command_name]['node'])
-            channel_name = rpdo_map [command_name]['channel']
-            rpdo_number = int (rpdo_map [command_name]['rpdo'])
-        except Exception:
-            logging.warning (f'[{command_name}] not in configuration')
-            continue
-        
-        try:
-            network [node_id].rpdo [rpdo_number][channel_name].raw = command_value
-        except Exception as k:
-            #unknown exception
-            logging.debug (f'Node {node_id} RPDOs Not loaded, possibly because node is absent. Command is not processed')            
-            continue
-        else:
-            if node_id not in rpdos_to_transmit:
-                rpdos_to_transmit [node_id] = []
 
-            if rpdo_number not in rpdos_to_transmit [node_id]:
-                rpdos_to_transmit [node_id].append (rpdo_number)
-       
-
-    for node_id in rpdos_to_transmit:
-        for rpdo_id in rpdos_to_transmit [node_id]:
-            network [node_id].rpdo [rpdo_id].transmit () 
-     
-        
-
-def process(tohumsQ, fromhumsQ, logQ, loglevel, eds_dir_path, config_path):
-    log_config(logQ, loglevel)
+    log_config(log_queue, logLevel)
     logging.info ("Starting CANopen Process")
 
     co_network = canopen.Network()
@@ -135,14 +103,12 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel, eds_dir_path, config_path):
     last = time.monotonic()
 
     #THE infinite loop
-    try:
-        while True:
-
+    while event.is_set():
+        try:
             if (time.monotonic() - last) >= co_big_object.update_rate:
                 last = time.monotonic()
-    
-                ### send protobuff to tohumsQ ###
 
+                ### send protobuff to tohumsQ ###
                 #Get Error Message
                 errors = nmt_handler.check_for_errors()
 
@@ -153,29 +119,69 @@ def process(tohumsQ, fromhumsQ, logQ, loglevel, eds_dir_path, config_path):
                 msg = hums_message.get_message ()
 
                 #Send Message
-                tohumsQ.put (msg.copy())
+                to_hums_queue.put (msg)
 
                 #clear the message; this clears it from co_big_object 
                 #This is so that we dont keep sending data from a 'dead' node
                 hums_message.clear ()
 
             try:
-                hums_command = fromhumsQ.get_nowait ()
+                hums_command = from_hums_queue.get_nowait ()
             except queue.Empty:
                 pass
             else:
-                #process this 
                 process_commands (hums_command)
-                pass
-            
-            time.sleep (0.5) #relax, CPU!
+    
+            time.sleep (0.5) 
+            raise Exception ("test Error")
 
-    except Exception as k:
-        logging.exception (k)
-        logging.warning ("Unknown Error - Disconnecting from CAN bus!")
-        co_network.sync.stop()
-        co_network.disconnect ()
+        except Exception as k:
+            logging.warning (k)
+            break
+        except KeyboardInterrupt:
+            break
+            
+    logging.warning ("CO Stopped! - Disconnecting from CAN bus!")
+    co_network.sync.stop()
+    co_network.disconnect ()
+        
         
 
-            
+def process_commands (hums_command):
+    '''
+    Param @hums_command: a dictionary with name and value of channels to change
+    '''
+    #Create a dict of RPDOs that need to be sent after this:
+    rpdos_to_transmit = {}
+
+    rpdo_map = process_commands.rpdo_map
+    network = process_commands.network 
+    
+    for command_name, command_value in hums_command.items():
+        try:
+            node_id = int (rpdo_map [command_name]['node'])
+            channel_name = rpdo_map [command_name]['channel']
+            rpdo_number = int (rpdo_map [command_name]['rpdo'])
+        except Exception:
+            logging.warning (f'[{command_name}] not in configuration')
+            continue
+        
+        try:
+            network [node_id].rpdo [rpdo_number][channel_name].raw = command_value
+        except Exception:
+            #unknown exception
+            logging.debug (f'Node {node_id} RPDOs Not loaded, possibly because node is absent. Command is not processed')            
+            continue
+        else:
+            if node_id not in rpdos_to_transmit:
+                rpdos_to_transmit [node_id] = []
+
+            if rpdo_number not in rpdos_to_transmit [node_id]:
+                rpdos_to_transmit [node_id].append (rpdo_number)
+       
+
+    for node_id in rpdos_to_transmit:
+        for rpdo_id in rpdos_to_transmit [node_id]:
+            network [node_id].rpdo [rpdo_id].transmit () 
+     
         
