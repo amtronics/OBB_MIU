@@ -8,7 +8,7 @@ install_depends = ['canopen']     # cross-platform packages
 setup(
     name= 'COHI',
 	url='www.balfourbeatty.com',
-    version='0.2.0',
+    version='0.4.0',
     description='CANopen/Hums Interface for MIU ',
     author= "Amin Gholamzadeh",
     author_email= "amin.gholamzadeh@balfourbeatty.com",

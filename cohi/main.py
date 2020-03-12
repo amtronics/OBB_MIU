@@ -176,6 +176,7 @@ def main():
     except Exception as k:
         logging.exception (k)
         logging.info ("Unknown Exception, Reloading Main Function")
+        main ()
 
 
     return

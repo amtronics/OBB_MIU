@@ -133,7 +133,6 @@ def process(queues, event, logLevel, paths):
                 process_commands (hums_command)
     
             time.sleep (0.5) 
-            raise Exception ("test Error")
 
         except Exception as k:
             logging.warning (k)
