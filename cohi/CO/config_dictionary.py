@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Feb 28 2020
+Last Modified: Tue Mar 10 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -17,32 +17,59 @@ Date      	By	Comments
 import json, os
 from pkg_resources import resource_filename
 from enum import IntEnum
-import logging
+import logging, functools
+
+def rsetattr(obj, attr, val):
+    pre, _, post = attr.rpartition('.')
+    return setattr(rgetattr(obj, pre) if pre else obj, post, val)
+
+def rgetattr(obj, attr, *args):
+    def _getattr(obj, attr):
+        return getattr(obj, attr, *args)
+    return functools.reduce(_getattr, [obj] + attr.split('.'))
+
+class HUMSMessage (object):
+    def __init__ (self):
+        self.__dict__ = {}
+        self.left_laser = Laser ()
+        self.right_laser = Laser ()
+        self.errors = {}
+
+    def get_message (self):
+        return (self.__dict__.copy())
+
+    def clear (self):
+        self.__init__ ()
+
+class Laser (object):
+    def __init__ (self):
+        self.__dict__ = {}
+
+    def __repr__ (self):
+        return (f'{self.__dict__}') 
 
 class InvalidConfigError (Exception):
     def __init__(self, message):
         self.message = message
 
 class ConfigDictionary (object):
-    def __init__(self, config_path):
-        self.__message_to_hums = {}
-        self.__configjson = {}
-        self.modules = {}        
-        self.can_ids = []
-        
+    def __init__(self, config_path, hums_message):
+        self.hums_message = hums_message
+        self.__configjson = {}         #the raw json as dict
+        self._tpdo_mapping = {}        #used by tpdo callbacks 
+        self.nodes_in_config = {}      #nodes on the bus
+
         #parse json
         with open (config_path, "r") as r_file:
             self.__configjson = json.load (r_file)
 
         self.config_checker ()        
-        logging.info (f'[{len(self.can_ids)}] node config loaded successfully')
+        logging.info (f'[{len(self.nodes_in_config)}] node config loaded successfully')
 
-    def get_hums_message (self):
-        return self.__message_to_hums       
-           
+         
     def config_checker (self):
 
-        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling']
+        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling', 'FromHums']
         for k in keywords:
             if k not in self.__configjson:
                 raise (InvalidConfigError(f"{k} not present"))
@@ -63,25 +90,20 @@ class ConfigDictionary (object):
         #check for duplicate channel names
         self._channel_names = []
         for module_type in self.present_module_types:
-            self.modules [module_type] = {}
             mod = self.__configjson[module_type]
-
-
             for node_number in mod['Nodes']:
                 try:
-                    canId = (int(node_number)-1) +  mod['CANIdOffset']  #json is 1-indexed. CAN-ids are 0-indexed
-                    self.can_ids.append (canId)
+                    canId = int(node_number) 
+                    self.nodes_in_config [canId] = module_type
 
-                except KeyError:
-                    raise (InvalidConfigError(f'{module_type}[CANIdOffset] not present'))
                 except Exception as k:
-                    raise (InvalidConfigError(f'{module_type}[CANIdOffset] not valid'))
+                    raise (InvalidConfigError(f'{module_type}- Node number {node_number} not valid'))
                 
                 node = mod['Nodes'][node_number]
 
                 for tpdo_number in node['tpdo']:
                     tpdo = node ['tpdo']
-                    self.modules [module_type][canId] = tpdo ##construct the self.modules mapping
+                    self._tpdo_mapping [canId] = tpdo ##construct the self._tpdo_mapping mapping
 
                     for k in tpdo[tpdo_number]:
                         map_name = tpdo [tpdo_number][k]
@@ -98,11 +120,20 @@ class ConfigDictionary (object):
                                         self._channel_names.append (item)
                                     else:
                                         raise (InvalidConfigError(f'duplicate channel name [{item}]'))
-
+        
+        #check FromHums Tree
+        keys = ['node', 'channel', 'rpdo']
+        rpdo_map = self.__configjson ['FromHums']
+        for command in rpdo_map:
+            for key in keys:
+                if key not in rpdo_map [command]:
+                    raise (InvalidConfigError(f'{key} not in FromHums[{command}]')) 
 
         self.scaling = self.__configjson ['Scaling']
-        self.eds_path = self.__configjson ["EDSPaths"]
+        self.eds_file = self.__configjson ["EDSPaths"]
         self.update_rate =  self.__configjson ["UpdateRate"]
+        self.rpdo_map = self.__configjson ['FromHums']
+
 
     def channel_mapper (self, mapping, message):
         ''''
@@ -110,61 +141,84 @@ class ConfigDictionary (object):
         it also does scaling
         '''
 
-        results = {} 
-
         for ch in message:
-            if ch.name not in mapping:
+            co_name = ch.name
+            if co_name not in mapping:
                 continue
+           
+            hums_name = mapping [co_name]
+            if type(hums_name) == list:
+                bitfield = message [co_name].raw
+                for i in range (len (hums_name)):
+                    if hums_name[i] is not None:
+                        #results [hums_name[i]] = ((bitfield >> i) & 0x1) 
+                        rsetattr (self.hums_message, hums_name[i], ((bitfield >> i) & 0x1) )
+            else:
+                if hums_name is None:
+                    continue
+                try:
+                    scaling = self.scaling [co_name]['scale']
+                except: #no scaling is in config
+                    scaling = 1
             
-            map_name = mapping [ch.name]
-            if type (map_name) == list:
-                bitfield = message [ch.name].raw 
-                for i in range (len (map_name)):
-                    if (map_name[i]) != None:
-                        try:
-                            true_str = self.scaling [ch.name]['bits'][i]['1']
-                            false_str = self.scaling [ch.name]['bits'][i]['1']
-                        except:
-                            true_str = True
-                            false_str = False
+                #results [hums_name] = message [co_name].raw * scaling
+                rsetattr (self.hums_message, hums_name, message [co_name].raw * scaling )
 
-                        results [map_name[i]] = true_str if ((bitfield >> i) & 0x1) else false_str
-            else: #its not a bitfield
-                if (map_name != None):
-                    try:
-                        scaling = self.scaling [ch.name]
-                    except: #no scaling/bitmapping is in config
-                        results [map_name] = message [ch.name].raw    
-                    else:
-                        if 'scale' in scaling:
-                            results [map_name] = message [ch.name].raw * scaling['scale']
-                        elif 'enum' in scaling:
-                            try:
-                                enumString = scaling['enum'][str(message [ch.name].raw)]
-                            except:
-                                enumString = str(message [ch.name].raw)
+            
+        #return (results) 
 
-                            results [map_name] = enumString
+    def add_tpdo_callback (self, node):
+        '''
+        Param @node: RemoteNode object 
+        '''
 
-                        else: #wrong fields in scaling
-                           results [map_name] = message [ch.name].raw
-                  
-        return (results) 
-                    
-    def switch_module_cb (self, message):
-        node_id = message.cob_id & 0x7f
-        tpdo_id = str(message.cob_id >> 8)
+        module_type = self.nodes_in_config [node.id] 
+        if module_type == "SwitchModule":
+            for i in range (1, 3):
+                node.tpdo[i].add_callback (self.tpdo_callback)
+        
+        elif module_type == "EnableControlUnit":
+            for i in range (1, 3):
+                node.tpdo[i].add_callback (self.tpdo_callback)
 
-        mapping = self.modules ["SwitchModule"][node_id][tpdo_id]       
-        updated_entries = self.channel_mapper (mapping= mapping, message= message)
-        self.__message_to_hums.update (updated_entries)
-        logging.debug (updated_entries)
-    
-    def enable_control_unit_cb (self, message):
-        node_id = message.cob_id & 0x7f
-        tpdo_id = message.cob_id >> 8
+        elif module_type == "CameraLaserUnit":
+            for i in range (1, 10):
+                node.tpdo[i].add_callback (self.tpdo_callback)
 
-        mapping = self.modules ["EnableControlUnit"][node_id][tpdo_id]         
-        updated_entries = self.channel_mapper (mapping= mapping, message= message)
-        self.__message_to_hums.update (updated_entries)
-        logging.debug (updated_entries)
+        else:
+            logging.warning (f'No TPDO callbacks are available for {module_type}')
+
+    def tpdo_callback (self, message):
+        if (message.cob_id < 0x680 ):
+            #tpdos 0x180, 0x280, 0x380, 0x480 (+node_ids) for all modules
+            node_id = message.cob_id & 0x7f
+            tpdo_id = str(message.cob_id >> 8)
+        else:
+            #CLU TPDOs 3-9
+            # get the lowest node-id of a clu unit from config
+            clu_can_id_offset = min (
+                [i for i in self.nodes_in_config if (
+                    self.nodes_in_config[i] == 'CameraLaserUnit')
+                ])
+                
+            node_id = ((message.cob_id >> 4) & (0x7)) + clu_can_id_offset
+            tpdo_id = str((message.cob_id & 0xF) + 3)
+           
+
+        logging.debug (f'TPDO {tpdo_id} from {node_id}')
+        mapping = self._tpdo_mapping [node_id][tpdo_id]       
+        #updated_entries = self.channel_mapper (mapping= mapping, message= message)
+        self.channel_mapper (mapping= mapping, message= message)
+        
+        
+        #CLU0
+        #190 TPDO1         290 TPDO2         680	TPDO3         681	TPDO4         
+        #682	TPDO5         683	TPDO6        684	TPDO7        685	TPDO8
+        #686	TPDO9
+
+        #CLU1
+        #191 TPDO1        291 TPDO2        690	TPDO3          691	TPDO4  
+        #692	TPDO5          693	TPDO6          694	TPDO7          695	TPDO8  
+        #696	TPDO9   ...
+        
+            

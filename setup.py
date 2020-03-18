@@ -4,25 +4,18 @@ import platform
 # build dependency list:
 install_depends = ['canopen']     # cross-platform packages
 
-# system specific packages
-#_plat = platform.system()
-#if _plat == 'Linux':
-#    install_depends.append( 'pycrypto' )
-#elif _plat == 'Windows':
-#    install_depends.append( 'cryptography==2.4.2' )
 
 setup(
-    name='CANopen-HUMS interface',
+    name= 'COHI',
 	url='www.balfourbeatty.com',
-    version='0.0.1',
+    version='0.2.0',
     description='CANopen/Hums Interface for MIU ',
-    author="Amin Gholamzadeh",
+    author= "Amin Gholamzadeh",
     author_email= "amin.gholamzadeh@balfourbeatty.com",
 	platforms=["any"],
     classifiers=[
         "Development Status :: Beta",
         "Operating System :: OS Independent",
-        "Programming Language :: Python :: 2",
         "Programming Language :: Python :: 3",
         "Intended Audience :: Developers",
         "Topic :: Scientific/Engineering"

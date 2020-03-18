@@ -1,5 +1,5 @@
 [FileInfo]
-FileName=_project.eds
+FileName=ecu.eds
 FileVersion=0
 FileRevision=5
 LastEDS=
@@ -8,8 +8,8 @@ Description=NMT ECU
 CreationTime=3:52PM
 CreationDate=07-03-2019
 CreatedBy=Amin Gholamzadeh
-ModificationTime=5:24PM
-ModificationDate=01-30-2020
+ModificationTime=12:55PM
+ModificationDate=03-09-2020
 ModifiedBy=Amin Gholamzadeh
 
 [DeviceInfo]
@@ -604,7 +604,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x80000200+$NODEID
+DefaultValue=$NODEID+0x200
 PDOMapping=0
 
 [1400sub2]
@@ -628,7 +628,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0005
 AccessType=rw
-DefaultValue=2
+DefaultValue=1
 PDOMapping=0
 
 [1600sub1]
@@ -637,7 +637,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x00000000
+DefaultValue=0x22200108
 PDOMapping=0
 
 [1600sub2]
@@ -853,7 +853,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0005
 AccessType=rw
-DefaultValue=4
+DefaultValue=5
 PDOMapping=0
 
 [1A00sub1]
@@ -880,7 +880,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x21200310
+DefaultValue=0x21200908
 PDOMapping=0
 
 [1A00sub4]
@@ -889,7 +889,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x21200410
+DefaultValue=0x21200310
 PDOMapping=0
 
 [1A00sub5]
@@ -898,7 +898,7 @@ ObjectType=0x7
 ;StorageLocation=ROM
 DataType=0x0007
 AccessType=rw
-DefaultValue=0x00000000
+DefaultValue=0x21200410
 PDOMapping=0
 
 [1A00sub6]
@@ -1394,7 +1394,7 @@ PDOMapping=0
 ParameterName=ECU_TX
 ObjectType=0x9
 ;StorageLocation=RAM
-SubNumber=0x9
+SubNumber=0xA
 
 [2120sub0]
 ParameterName=Number of mapped objects
@@ -1406,7 +1406,7 @@ DefaultValue=8
 PDOMapping=0
 
 [2120sub1]
-ParameterName=DIGITALS
+ParameterName=digitals
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -1415,7 +1415,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2120sub2]
-ParameterName=I2C_IN
+ParameterName=iox_in
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005
@@ -1424,7 +1424,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2120sub3]
-ParameterName=Temperature
+ParameterName=temperature
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1433,7 +1433,7 @@ DefaultValue=-999
 PDOMapping=1
 
 [2120sub4]
-ParameterName=Humidity
+ParameterName=humidity
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0003
@@ -1442,7 +1442,7 @@ DefaultValue=-999
 PDOMapping=1
 
 [2120sub5]
-ParameterName=TACHO1A_FRQ
+ParameterName=tacho_1a_freq
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -1451,7 +1451,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2120sub6]
-ParameterName=TACHO1B_FRQ
+ParameterName=tacho_1b_freq
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -1460,7 +1460,7 @@ DefaultValue=0
 PDOMapping=1
 
 [2120sub7]
-ParameterName=TACHO2A_FRQ
+ParameterName=tacho_2a_freq
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
@@ -1469,10 +1469,19 @@ DefaultValue=0
 PDOMapping=1
 
 [2120sub8]
-ParameterName=TACHO_OUT_FRQ
+ParameterName=tacho_out_freq
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0006
+AccessType=rw
+DefaultValue=0
+PDOMapping=1
+
+[2120sub9]
+ParameterName=tacho_sim_speed
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0005
 AccessType=rw
 DefaultValue=0
 PDOMapping=1
@@ -1493,7 +1502,7 @@ DefaultValue=1
 PDOMapping=0
 
 [2220sub1]
-ParameterName=DIGITALS
+ParameterName=pc_enable
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0005

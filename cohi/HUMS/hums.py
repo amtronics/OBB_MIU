@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 02 2020
+Last Modified: Wed Mar 11 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:31:55 pm
@@ -39,10 +39,19 @@ def log_config(queue, level):
 def process(transmit_queue, receive_queue, log_queue, loglevel, config_file_path):
     log_config(log_queue, loglevel)
     logging.info("Starting HUMS Process")
+def process(queues, event, logLevel):
+   
+    from_hums_queue = queues ['fromHums']
+    to_hums_queue   = queues ['toHums']
+    log_queue       = queues ['log']
+
+    log_config(log_queue, logLevel)
+    logging.info ("Starting HUMS Process")
 
     # Load configuration
     config = load_config(config_file_path)
     message_config = config.messages
+    while event.is_set():
 
     status_message = message_config.status_message_type
     control_message = message_config.control_message_type
