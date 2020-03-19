@@ -22,7 +22,7 @@ import time
 from multiprocessing.queues import Empty
 import threading as th
 
-from cohi.HUMS.udp_client import AsyncReceiver, Receiver, ProtobufRequestHandler
+from cohi.HUMS.udp_client import AsyncReceiver, ProtobufRequestHandler
 from cohi.HUMS.udp_server import UdpTransmitter
 from cohi.HUMS.config import load_config
 from cohi.HUMS.type_utilities import load_type
@@ -36,22 +36,18 @@ def log_config(queue, level):
     root.setLevel(level)
 
 
-def process(transmit_queue, receive_queue, log_queue, loglevel, config_file_path):
-    log_config(log_queue, loglevel)
-    logging.info("Starting HUMS Process")
-def process(queues, event, logLevel):
+def process(queues, sync_event, log_level, config_file_path):
+    log_config(log_queue, log_level)
    
-    from_hums_queue = queues ['fromHums']
-    to_hums_queue   = queues ['toHums']
-    log_queue       = queues ['log']
+    transmit_queue = queues ['fromHums']
+    receive_queue = queues ['toHums']
+    log_queue = queues ['log']
 
-    log_config(log_queue, logLevel)
     logging.info ("Starting HUMS Process")
 
     # Load configuration
     config = load_config(config_file_path)
     message_config = config.messages
-    while event.is_set():
 
     status_message = message_config.status_message_type
     control_message = message_config.control_message_type
@@ -69,7 +65,7 @@ def process(queues, event, logLevel):
         logging.fatal("Could not load deserialiser. Check configuration")
         return
 
-    with Receiver(("", int(config.local_port)), ProtobufRequestHandler, receive_queue, deserialiser) as receiver:
+    with AsyncReceiver(("", int(config.local_port)), ProtobufRequestHandler, receive_queue, deserialiser) as receiver:
         def run_receiver():
             """
             Thread process function
@@ -85,14 +81,16 @@ def process(queues, event, logLevel):
         with UdpTransmitter(("<broadcast>", int(config.remote_port)), transmit_port=int(config.local_port)) as transmitter:
             logging.debug("UDP Transmitter started")
             # The infinite loop
-            while True:
+            while event.is_set():
                 try:
                     status_msg = transmit_queue.get(True, 0.5)
                     logging.debug("Processing status message: %s", status_msg)
 
+                    # Update receiver with latest status message for comparison
+                    receiver.latest_status = status_message
+
                     # Populate status message from dictionary
                     
-
                     transmitter.send(status_msg.SerializeToString())
                 except Empty:
                     pass
@@ -111,7 +109,14 @@ if __name__ == "__main__":
     input_queue = mp.Queue()
     output_queue = mp.Queue()
     log_queue = mp.Queue()
-    loglevel = logging.DEBUG
+
+    queues = {}
+    queues ['fromHums'] = input_queue
+    queues ['toHums'] = output_queue
+    queues ['log'] = log_queue
+
+
+    log_level = logging.DEBUG
 
     log_handler = logging.StreamHandler()
     log_formatter = logging.Formatter(
@@ -128,7 +133,7 @@ if __name__ == "__main__":
         config_file_path = argv[1]
 
     p = mp.Process(target=process, args=(
-        input_queue, output_queue, log_queue, loglevel, config_file_path))
+        input_queue, output_queue, log_queue, log_level, config_file_path))
     p.start()
 
     msg_gen = generator()

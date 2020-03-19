@@ -42,3 +42,44 @@ def update_proto_from_dict(descriptor, properties):
         setattr(msg, "value", properties)
 
     return msg
+
+def unpack_proto_any_object(proto_object, msg_type):
+    """
+    Given a message type, attempt to unpack it from the proto_object
+    """
+    msg = msg_type()
+    unpack = proto_object.Unpack(msg)
+    if unpack:
+        return msg
+    raise Exception()
+
+def convert_proto_to_dict(obj):
+    return {}
+
+def compare_dicts(base, new):
+    """
+    Compare two dictionaries and return a new dict with keys that are
+    only present in the new dict or that are present in both and the value
+    for that key is different
+    """
+    if not base and not new:
+        return {}
+    if not base or not isinstance(base, dict):
+        return new
+    if not new:
+        return base
+
+    ret = {}
+    for (key, value) in new.items():
+        if key in base:
+            # Key is present, compare values
+            # Compare dictionaries if the values are dicts
+            if isinstance(value, dict):
+                ret[key] = compare_dicts(base[key], value)
+            # Compare values as normal otherwise
+            elif base[key] != value:
+                ret[key] = value
+        else:
+            # Key wasn't present. Update ret dict
+            ret[key] = value
+    return ret
