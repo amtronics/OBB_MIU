@@ -13,8 +13,8 @@ def random_string(length):
 @pytest.fixture
 def random_dict_func():
     def func():
-        keys = random.randint(0,100)
-        max_length = 20
+        keys = random.randint(0,10)
+        max_length = 5
         
         d = {}
         while len(d) < keys:
@@ -28,14 +28,12 @@ def random_dict_func():
 @pytest.fixture
 def random_nested_dict_func(random_dict_func):
     def func():
-        max_nested = 3
+        max_nested = 0.5
 
         d = random_dict_func()
 
-        keys = random.sample(d.keys(), random.randint(0, min(max_nested, len(d))))
-
-        for key in keys:
-            # Replace with new dictionary
+        # Replace all keys with new dictionary
+        for key in d.keys():
             d[key] = random_dict_func()
 
         return d
@@ -60,14 +58,14 @@ def test_base_is_none(random_dict):
 
 def test_new_is_none(random_dict):
     ret = pb.compare_dicts(random_dict, None)
-    assert ret == random_dict
+    assert ret == {}
 
 def test_new_is_empty(random_dict):
     ret = pb.compare_dicts(random_dict, {})
-    assert ret == random_dict
+    assert ret == {}
 
 def test_base_is_empty(random_dict):
-    ret = pb.compare_dicts(random_dict, {})
+    ret = pb.compare_dicts({}, random_dict)
     assert ret == random_dict
 
 @pytest.mark.repeat(20)
@@ -87,7 +85,7 @@ def test_correct_diff(two_random_dicts):
 
     assert ret == d3
 
-@pytest.mark.repeat(20)
+@pytest.mark.repeat(100)
 def test_nested_dict_comparison(random_nested_dict_func):
     d1 = random_nested_dict_func()
     d2 = random_nested_dict_func()
@@ -116,6 +114,4 @@ def test_nested_dict_comparison(random_nested_dict_func):
             else:
                 d3[k] = v2
              
-
-
     assert ret == d3

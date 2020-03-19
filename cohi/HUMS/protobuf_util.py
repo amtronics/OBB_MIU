@@ -62,12 +62,10 @@ def compare_dicts(base, new):
     only present in the new dict or that are present in both and the value
     for that key is different
     """
-    if not base and not new:
-        return {}
+    if not new:
+        new = {}
     if not base or not isinstance(base, dict):
         return new
-    if not new:
-        return base
 
     ret = {}
     for (key, value) in new.items():
