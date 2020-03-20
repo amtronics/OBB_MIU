@@ -52,8 +52,6 @@
                         "SM_TX.current1": "ecu_power_current", "SM_TX.current2":"daq_power_current", 
                         "SM_TX.current3":"clu_camera_supply_current", "SM_TX.current4":"clu_laser_supply_current"
                     }
-                },
-                "rpdo": {
                 }
             },
             "9": {
@@ -71,8 +69,6 @@
                         "SM_TX.current1": "left_camera_heater_power_current", "SM_TX.current2":"left_glass_heater_power_current", 
                         "SM_TX.current3":"left_enclosure_heater_power_current", "SM_TX.current4": null
                     }
-                },
-                "rpdo": {
                 }
             },
             "10": {
@@ -90,8 +86,6 @@
                         "SM_TX.current1": "right_enclosure_heater_power_current", "SM_TX.current2":"right_glass_heater_power_current", 
                         "SM_TX.current3":"right_camera_heater_power_current", "SM_TX.current4": null
                     }
-                },
-                "rpdo": {
                 }
             }
         }

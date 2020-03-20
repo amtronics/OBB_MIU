@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Wed Mar 11 2020
+Last Modified: Fri Mar 20 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 1:27:44 pm
@@ -29,8 +29,8 @@ def parseArgs():
   # configure parser
   parser = argparse.ArgumentParser(description='Application Title Here')
   parser.add_argument('--logging', choices=['debug','info','warning','error','critical'], default='info', help='sets the logging level')
-  parser.add_argument('--config', required=False, default="C:/CodeRepository/NMT/NMT_MIU/config/pod_config.json", help='Path to config JSON file')
-  parser.add_argument('--eds', required=False, default="C:/CodeRepository/NMT/NMT_MIU/config", help='EDS files directory')
+  parser.add_argument('config', metavar='pod_config_path', help='Path to config JSON file')
+  parser.add_argument('eds',metavar='module_config_dir', help='EDS files directory')
 
   pkginfo = pkg_resources.get_distribution ('COHI').get_metadata ('PKG-INFO')
   msg = message_from_string (pkginfo)
@@ -103,7 +103,7 @@ class processManager (object):
                     time.sleep(1)
                     p.start()
                     
-            logging.info ("All Processes Started")
+            #logging.info ("All Processes Started")
 
 
     def terminate_program (self):
@@ -146,7 +146,7 @@ def main():
     kwargs = {'eds': args.eds , 'config':args.config}
 
     try:
-        while True:
+        if True:
             pm = processManager (log_level, log_q)
             pm.configure_logger ()
             pm.dispatch_processes (**kwargs)
@@ -176,7 +176,7 @@ def main():
     except Exception as k:
         logging.exception (k)
         logging.info ("Unknown Exception, Reloading Main Function")
-        main ()
+        #main ()
 
 
     return

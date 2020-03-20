@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Wed Mar 11 2020
+Last Modified: Fri Mar 20 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -34,6 +34,10 @@ def log_config(queue, level):
 
 
 def process(queues, event, logLevel, paths):
+    sys.stderr.close()
+    sys.stdout.close ()
+    sys.stdin.close ()
+
     from_hums_queue = queues ['fromHums']
     to_hums_queue   = queues ['toHums']
     log_queue       = queues ['log']
@@ -49,14 +53,21 @@ def process(queues, event, logLevel, paths):
 
     #system specific packages
     _plat = platform.system()
-    if _plat == 'Linux':
-        co_network.connect(channel='can0', bustype='socketcan')
-    elif _plat == 'Windows':
-        co_network.connect(bustype='kvaser', channel=0, bitrate=500000)
 
-    logging.info ("sleeping for 2 seconds to scan the bus...")
-    time.sleep (2)
+    try:
+        if _plat == 'Linux':
+            co_network.connect(channel='can0', bustype='socketcan')
+        elif _plat == 'Windows':
+            co_network.connect(bustype='kvaser', channel=0, bitrate=500000)
 
+        logging.info ("sleeping for 2 seconds to scan the bus...")
+        time.sleep (2)
+    
+    except OSError as k:
+        logging.warning (k)
+        return (1)
+
+    
     hums_message    =   HUMSMessage ()
     co_big_object   =   ConfigDictionary(config_path, hums_message)
     nmt_handler     =   NmtHandler(co_network)
