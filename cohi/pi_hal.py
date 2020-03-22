@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Wed Mar 18 2020
+Last Modified: Sun Mar 22 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 16th 2020, 9:43:44 am
@@ -13,7 +13,7 @@ Date      	By	Comments
 ----------	---	----------------------------------------------------------
 '''
 # -*- coding:utf-8 -*-
-import logging
+import logging, os
 import time 
 
 class HAL (object):
@@ -46,9 +46,13 @@ class LED (HAL):
     def on(self):
         return self._on
 
-    def __init__(self, sysfs_path, mode='oneshot'):
-        super().__init__ (sysfs_path)
-
+    def __init__(self, name, mode='oneshot'):
+        try:
+            full_path = os.path.join("/sys/class/leds", name)
+        except Exception:
+            logging.warning (f"LED {name} doesnt exist ")
+        
+        super().__init__ (full_path)
         self._mode = mode
 
         # switch the LED into the requested mode
@@ -61,18 +65,31 @@ class LED (HAL):
             self.set_off = lambda: self._update_parameters('invert', '0'); self._on = False
 
 
-class Regulator (HAL):
+class GPIO (HAL):
 
-    def __init__(self, sysfs_path, mode=''):
-        super().__init__ (sysfs_path)
+    @property
+    def on(self):
+        return self._on
 
-        self._mode = mode
+    def __init__(self, name):
+        self.base_path = "/sys/class/gpio"
+        self.base_gpio = HAL (self.base_path)
+        try:
+            self.base_gpio._update_parameters ('export', str(name))
+        except Exception as k:
+            logging.warning (k)
 
-        # switch the LED into the requested mode
-        self._update_parameters ('trigger', self._mode)
+        
+        try:
+            full_path = os.path.join(self.base_path, "gpio"+ str(name))
+        except Exception:
+            logging.warning (f"LED {name} doesnt exist ")
+        
+        super().__init__ (full_path)
 
-        # set up the methods to handle the mode we're using
-        if mode == 'oneshot':
-            self.flash = lambda: self._update_parameters('shot', '1')
-            self.set_on = lambda: self._update_parameters('invert', '1'); self._on = True
-            self.set_off = lambda: self._update_parameters('invert', '0'); self._on = False
+        # export the GPIO
+        self._update_parameters ( 'direction', 'out')
+        self.set_on     = lambda: self._update_parameters('direction', 'high'); self._on = True
+        self.set_off    = lambda: self._update_parameters('direction', 'low'); self._on = False
+        self.clean      = lambda: self.base_gpio._update_parameters ('unexport', str(name))
+

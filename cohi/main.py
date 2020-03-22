@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Mar 20 2020
+Last Modified: Sun Mar 22 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 1:27:44 pm
@@ -17,7 +17,7 @@ Date      	By	Comments
 # boilerplate for application startup:
 import argparse, logging, os, logging.handlers
 import multiprocessing as mp
-import queue, time, sys
+import queue, time, sys, platform, signal
 import cohi.CO as canIf
 import cohi.HUMS as pcIf
 import pkg_resources 
@@ -49,6 +49,9 @@ def parseArgs():
 
 class processManager (object):
     CRUCIAL_PROCESS_COUNT = 2
+    
+    #system specific packages
+    _plat = platform.system()
 
     def __init__ (self, logLevel, logQ):
         self.log_level = logLevel
@@ -65,9 +68,19 @@ class processManager (object):
         logging.basicConfig(format='[%(asctime)s][%(levelname)s][%(processName)s] %(message)s')
         logging.info ("Application Started")
 
+
+        #listener = logging.handlers.QueueListener (self.log_q, logging.getLogger)
+        #listener.start()
+        #listener.stop()
+
+
     def print_logs (self):
         try:
             record = self.log_q.get(True, 1) #block for 1 sec
+
+            if self._plat == 'Linux':
+                return
+       
             logger = logging.getLogger(record.name)
             logger.handle(record)  # No level or filter logic applied - just do it!
         
@@ -75,7 +88,9 @@ class processManager (object):
             pass
         
     def dispatch_processes(self, eds, config) :
-        
+        #ignore  sigint
+        self.original_sigint_handler = signal.signal(signal.SIGINT, signal.SIG_IGN)
+
         eventHums   = mp.Event ()
         eventCo     = mp.Event ()
         
@@ -103,7 +118,9 @@ class processManager (object):
                     time.sleep(1)
                     p.start()
                     
-            #logging.info ("All Processes Started")
+            #restore original sigint handler
+            signal.signal(signal.SIGINT, self.original_sigint_handler)
+
 
 
     def terminate_program (self):
@@ -111,10 +128,10 @@ class processManager (object):
         for _, e in self.processs_list:
             e.clear()
 
-        time.sleep (1)
         #empty Queues
         while not self.log_q.empty():
             self.print_logs ()
+            #self.log_q.get()
 
         while not self.fromHums_q.empty():
             self.fromHums_q.get_nowait()
@@ -146,27 +163,26 @@ def main():
     kwargs = {'eds': args.eds , 'config':args.config}
 
     try:
-        if True:
-            pm = processManager (log_level, log_q)
-            pm.configure_logger ()
-            pm.dispatch_processes (**kwargs)
-            pm.start_processes ()
+        pm = processManager (log_level, log_q)
+        pm.configure_logger ()
+        pm.dispatch_processes (**kwargs)
+        pm.start_processes ()
 
-            alive_process_count = pm.processes_alive ()            
-            while alive_process_count: #if any process is alive
-                if alive_process_count == processManager.CRUCIAL_PROCESS_COUNT:
-                    pm.print_logs ()
+        while True:
+            alive_process_count = pm.processes_alive () 
 
-                elif alive_process_count < processManager.CRUCIAL_PROCESS_COUNT:
-                    #stop everything gracefully
-                    pm.terminate_program ()
+            if alive_process_count == processManager.CRUCIAL_PROCESS_COUNT:
+                pm.print_logs ()
 
-                else:
-                    raise Exception (f"Invalid number of alive processes [{alive_process_count}]")
+            else:# alive_process_count < processManager.CRUCIAL_PROCESS_COUNT:
+                #stop everything gracefully
+                logging.warning ("One or more processes have died, restarting...")
+                pm.terminate_program ()
+                break
 
-                alive_process_count = pm.processes_alive ()
+            #else:
+            #    raise Exception (f"Invalid number of alive processes [{alive_process_count}]")
 
-            time.sleep (1)
 
     except KeyboardInterrupt:
         logging.warning ("Terminating all processes, might lose data!")
@@ -176,9 +192,9 @@ def main():
     except Exception as k:
         logging.exception (k)
         logging.info ("Unknown Exception, Reloading Main Function")
-        #main ()
 
 
+    main ()
     return
 
   

@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Wed Mar 11 2020
+Last Modified: Sun Mar 22 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:31:55 pm
@@ -25,7 +25,7 @@ def log_config(queue, level):
 
 
 def process(queues, event, logLevel):
-   
+    
     from_hums_queue = queues ['fromHums']
     to_hums_queue   = queues ['toHums']
     log_queue       = queues ['log']

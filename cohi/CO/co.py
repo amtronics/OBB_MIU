@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Mar 20 2020
+Last Modified: Sun Mar 22 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -27,16 +27,12 @@ CO_SYNC_INTERVAL = 0.5 #seconds
 def log_config(queue, level):
     h = logging.handlers.QueueHandler(queue)  # Just the one handler needed
     root = logging.getLogger()
-    root.addHandler(h)
-    # send all messages, for demo; no other level or filter logic applied.
     root.setLevel(level)
+    root.addHandler(h)
     logging.getLogger ("canopen").setLevel (logging.WARNING)
 
 
 def process(queues, event, logLevel, paths):
-    sys.stderr.close()
-    sys.stdout.close ()
-    sys.stdin.close ()
 
     from_hums_queue = queues ['fromHums']
     to_hums_queue   = queues ['toHums']
