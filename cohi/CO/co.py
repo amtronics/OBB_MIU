@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Sun Mar 22 2020
+Last Modified: Fri Mar 27 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -20,6 +20,8 @@ import time, queue, os, sys
 
 from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage
 from cohi.CO.error_handler import NmtHandler
+from cohi.pi_hal import GPIO, TempHumiditySensor
+
 
 ## Putting CO Configs here  for now
 CO_SYNC_INTERVAL = 0.5 #seconds
@@ -45,6 +47,10 @@ def process(queues, event, logLevel, paths):
     log_config(log_queue, logLevel)
     logging.info ("Starting CANopen Process")
 
+    ####### Bus CONTROL ##########
+    bus_pwr = GPIO ('6')
+    bus_pwr.set_on()
+
     co_network = canopen.Network()
 
     #system specific packages
@@ -67,6 +73,7 @@ def process(queues, event, logLevel, paths):
     hums_message    =   HUMSMessage ()
     co_big_object   =   ConfigDictionary(config_path, hums_message)
     nmt_handler     =   NmtHandler(co_network)
+    temp_sensor     =   TempHumiditySensor ('0', co_big_object.miu)
 
     #check to see if all nodes are present as per config
     ids_in_config = [i for i in co_big_object.nodes_in_config]
@@ -118,10 +125,18 @@ def process(queues, event, logLevel, paths):
                 ### send protobuff to tohumsQ ###
                 #Get Error Message
                 errors = nmt_handler.check_for_errors()
+                if nmt_handler.reset_requried:
+                    logging.warning ('restarting the bus')
+                    bus_pwr.restart ()
 
                 #Update hums Message with error message
                 hums_message.errors = errors
 
+                #temp/humidity sensor
+                temp_hum = temp_sensor.get_readings ()
+                for param, value in temp_hum:
+                    hums_message.add_fields (param, value)
+        
                 # Get status message
                 msg = hums_message.get_message ()
 
@@ -142,7 +157,7 @@ def process(queues, event, logLevel, paths):
             time.sleep (0.5) 
 
         except Exception as k:
-            logging.warning (k)
+            logging.exception (k)
             break
         except KeyboardInterrupt:
             break
@@ -150,6 +165,7 @@ def process(queues, event, logLevel, paths):
     logging.warning ("CO Stopped! - Disconnecting from CAN bus!")
     co_network.sync.stop()
     co_network.disconnect ()
+    bus_pwr.close()
         
         
 

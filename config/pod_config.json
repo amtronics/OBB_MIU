@@ -9,9 +9,9 @@
     
 
     "MainInterfaceUnit": {
-        "channels": [
-            "miu_temperature", "miu_humidity"
-        ]
+        "temperature": {"name": "miu_temperature", "scale": 0.001 },
+        "humidity": {"name": "miu_humidity", "scale": 0.001 } 
+        
     },
 
     "EDSPaths": {

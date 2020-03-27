@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Wed Mar 11 2020
+Last Modified: Mon Mar 23 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -32,9 +32,6 @@ class ErrorReportCodes (Enum):
     NMT_RESET = "Device Reset"
     BUS_RESET = "Bus Reset"
 
-def restart_can_bus ():
-    #TODO: write this function
-    logging.warning ("restarting can bus!")
 
 class ErrorObject (object):
     def __init__ (self, node_id):
@@ -75,7 +72,17 @@ class NmtHandler (object):
     def __init__ (self, network):
         self.nodes_list = {}
         self.network = network
-        self.__reset_required = False
+        self._reset_requried = False
+
+    @property
+    def reset_requried (self):
+        if (self._reset_requried):
+            self._reset_requried = False
+            self.errors_to_report.update ({'bus': ErrorReportCodes.BUS_RESET.value})
+            return True
+        else:
+            return False
+
 
     def update_node_list (self):
         for node in self.network:
@@ -95,7 +102,7 @@ class NmtHandler (object):
             #if no msg from node since software start, restart bus:
             if network_node.nmt.timestamp is None:
                 if not error_node.ignore_for_reset:
-                    self.__reset_required = True
+                    self._reset_requried = True
                     error_node.ignore_for_reset = True
                 
                 if nmt_error.errorReportCode != ErrorReportCodes.NO_HEARTBEAT:
@@ -113,7 +120,7 @@ class NmtHandler (object):
             #if timedout, restart the bus; node has gone offline 
             elif ((time.time () - network_node.nmt.timestamp) > NmtHandler.CO_HEARTBEAT_TIMEOUT_PERIOD):
                 if not error_node.ignore_for_reset:
-                    self.__reset_required = True
+                    self._reset_requried = True
                     error_node.ignore_for_reset = True      
                 
                 if nmt_error.errorReportCode != ErrorReportCodes.HEARTBEAT_TIMEDOUT:
@@ -137,7 +144,7 @@ class NmtHandler (object):
 
 
                 elif error_node.recovery_state == NodeRecoveryState.SEND_BUS_RESET:  
-                    self.__reset_required = True
+                    self._reset_requried = True
                     error_node.ignore_for_reset = True
                     error_node.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL
 
@@ -156,14 +163,7 @@ class NmtHandler (object):
                 
 
             #store current states in the object
-            error_node.set_new_states(state= network_node.nmt.state, timestamp=network_node.nmt.timestamp)
-
-        if (self.__reset_required):
-            self.__reset_required = False
-            self.errors_to_report.update ({'bus': ErrorReportCodes.BUS_RESET.value})
-
-            restart_can_bus ()
-        
+            error_node.set_new_states(state= network_node.nmt.state, timestamp=network_node.nmt.timestamp)     
         
         return (self.errors_to_report)
         
