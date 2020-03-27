@@ -1,0 +1,139 @@
+'''
+Author: Amin Gholamzadeh
+Copyright (c) 2020 Omnicom Balfour Beatty
+-----
+Last Modified: Fri Mar 27 2020
+Modified By: Amin Gholamzadeh
+-----
+Created Date: Monday, March 16th 2020, 9:43:44 am
+
+-----
+HISTORY:
+Date      	By	Comments
+----------	---	----------------------------------------------------------
+'''
+# -*- coding:utf-8 -*-
+import logging, os
+import time, platform
+
+
+class HAL (object):
+    #system specific packages
+    _plat = platform.system()
+
+    @property
+    def sysfs_path(self):
+        return self._sysfs_path
+
+    def __init__(self, sysfs_path):
+        self._sysfs_path = sysfs_path
+        self._on = False
+        
+    def _get_parameters (self, param):
+        _result = None
+        if self._plat == 'Linux':
+            try:
+                param_path = os.path.join(self._sysfs_path, param)
+                with open(param_path, 'r') as f:
+                    _result = f.readline ()
+            except:
+                logging.error ('Unable to get parameter {} '.format(param_path))
+
+
+        return _result
+
+    def _update_parameters (self, param, value):
+        if self._plat == 'Windows':
+            return True
+
+        try:
+            param_path = os.path.join(self._sysfs_path, param)
+            with open(param_path, 'w') as f:
+                f.write('{}\n'.format(value))
+        except:
+            logging.error ('Unable to update parameter {} with value {}'.format(param_path, value))
+            return False
+        else:
+            logging.debug ('updated parameter {} with value {}'.format(param_path, value))
+            return True
+
+
+class TempHumiditySensor (HAL):
+    def __init__(self, name, mapping):
+        self._base_path = "/sys/class/hwmon"
+        full_path = os.path.join(self._base_path, "hwmon"+ str(name))
+        super().__init__ (full_path)
+        self._mapping = mapping
+        #logging.info (mapping)
+
+    def get_readings (self):
+
+        try:
+            #drop the \n
+            temp_raw    = int (self._get_parameters('temp1_input')[:-1])
+            hum_raw     = int (self._get_parameters('humidity1_input')[:-1])
+
+            readings = []
+            readings.append (
+                ( self._mapping ['temperature']['name'], 
+                temp_raw * self._mapping ['temperature']['scale'])
+            )
+
+            readings.append (
+                (self._mapping ['humidity']['name'], 
+                hum_raw * self._mapping ['humidity']['scale'])
+            )
+
+        except Exception as k:
+            logging.exception (k)
+            
+        return readings
+
+
+
+class LED (HAL):
+    @property
+    def on(self):
+        return self._on
+
+    @property
+    def mode(self):
+        return self._mode
+
+    def __init__(self, name, mode='oneshot'):
+        full_path = os.path.join("/sys/class/leds", name)
+        super().__init__ (full_path)
+        self._mode = mode
+
+        # switch the LED into the requested mode
+        self._update_parameters ('trigger', self._mode)
+
+        # set up the methods to handle the mode we're using
+        if mode == 'oneshot':
+            self.flash = lambda: self._update_parameters('shot', '1')
+            self.set_on = lambda: self._update_parameters('invert', '1'); self._on = True
+            self.set_off = lambda: self._update_parameters('invert', '0'); self._on = False
+
+
+class GPIO (HAL):
+    @property
+    def on(self):
+        return self._on
+        
+    def __init__(self, name):
+        self._base_path = "/sys/class/gpio"
+        self._base_gpio = HAL (self._base_path)
+        self._base_gpio._update_parameters ('export', str(name))
+
+        full_path = os.path.join(self._base_path, "gpio"+ str(name))
+        super().__init__ (full_path)
+
+        # export the GPIO
+        self._update_parameters ( 'direction', 'out')
+
+        #make the functions
+        self.set_on     = lambda: self._update_parameters('value', '1'); self._on = True
+        self.set_off    = lambda: self._update_parameters('value', '0'); self._on = False
+        self.close      = lambda: self._base_gpio._update_parameters ('unexport', str(name)) #sets it as input
+        self.restart    = lambda: self.set_off (); time.sleep(0.5); self.set_on ()
+

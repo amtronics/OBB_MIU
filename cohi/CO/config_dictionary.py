@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Mar 10 2020
+Last Modified: Mon Mar 23 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -14,7 +14,7 @@ Date      	By	Comments
 '''
 # -*- coding:utf-8 -*-
 
-import json, os
+import json, os, time
 from pkg_resources import resource_filename
 from enum import IntEnum
 import logging, functools
@@ -30,16 +30,27 @@ def rgetattr(obj, attr, *args):
 
 class HUMSMessage (object):
     def __init__ (self):
-        self.__dict__ = {}
-        self.left_laser = Laser ()
-        self.right_laser = Laser ()
-        self.errors = {}
+        self.__dict__       = {}
+        self.left_laser     = Laser ()
+        self.right_laser    = Laser ()
+        self.errors         = {}
 
     def get_message (self):
+        if not self.right_laser.dictionary :
+            del self.right_laser
+        if not self.left_laser.dictionary :
+            del self.left_laser
+        if not self.errors :
+            del self.errors
+
+        self.timestamp = time.strftime ("%d/%m/%Y %H:%M:%S")
         return (self.__dict__.copy())
 
     def clear (self):
         self.__init__ ()
+
+    def add_fields(self, param, value):
+        self.__dict__ [param] = value
 
 class Laser (object):
     def __init__ (self):
@@ -47,6 +58,10 @@ class Laser (object):
 
     def __repr__ (self):
         return (f'{self.__dict__}') 
+    
+    @property
+    def dictionary (self):
+        return self.__dict__
 
 class InvalidConfigError (Exception):
     def __init__(self, message):
@@ -69,7 +84,7 @@ class ConfigDictionary (object):
          
     def config_checker (self):
 
-        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling', 'FromHums']
+        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling', 'FromHums', 'MainInterfaceUnit']
         for k in keywords:
             if k not in self.__configjson:
                 raise (InvalidConfigError(f"{k} not present"))
@@ -133,7 +148,7 @@ class ConfigDictionary (object):
         self.eds_file = self.__configjson ["EDSPaths"]
         self.update_rate =  self.__configjson ["UpdateRate"]
         self.rpdo_map = self.__configjson ['FromHums']
-
+        self.miu = self.__configjson ['MainInterfaceUnit']
 
     def channel_mapper (self, mapping, message):
         ''''
