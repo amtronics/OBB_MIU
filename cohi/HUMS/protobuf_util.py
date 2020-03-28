@@ -4,44 +4,7 @@ Helper functions for creating protobuf objects dynamically
 
 import google.protobuf as pb
 
-def update_proto_from_dict(descriptor, properties):
-    # Create a message factory from the descriptor
-    message_factory = pb.message_factory.MessageFactory()
-    
-    # Create instance of object
-    msg_prototype = message_factory.GetPrototype(descriptor)
-    msg = msg_prototype()
-
-    if isinstance(properties, dict):
-        # Handle as dictionary
-        print("Dictionary of properties")
-        # Using descriptor, iterate fields that are present in property dictionary
-        for (field, value) in properties.items():
-            print(f"Field:{field} with value:{value}")
-            # If the field exists in the descriptor, try and assign
-            if field in descriptor.fields_by_name:
-                # The field exists, get it's descriptor
-                print("Field exists in message")
-                field_desc = descriptor.fields_by_name[field]
-                # then get the message type
-                field_type = field_desc.message_type
-                print(f"Field type:{field_type} - {field_desc.full_name} - {field_desc.type}")
-                
-                # If the field type is a message, recurse
-                if field_desc.type == field_desc.TYPE_MESSAGE:
-                    print("Processing field as a message")
-                    # Use the value from the dict to populate the field
-                    field_value = update_proto_from_dict(field_type, value)
-                    # setattr(msg, field, field_value)
-                else:
-                    # If the field type is a primitive type, assign it
-                    setattr(msg, field, value)
-    else:
-        # Handle as single value
-        print("Single value")
-        setattr(msg, "value", properties)
-
-    return msg
+import miu_message_pb2 as miu
 
 def unpack_proto_any_object(proto_object, msg_type):
     """
@@ -53,31 +16,124 @@ def unpack_proto_any_object(proto_object, msg_type):
         return msg
     raise Exception()
 
-def convert_proto_to_dict(obj):
+def create_miu_message(inner_message):
+    """
+    Helper method to wrap any message into an MIU message
+    """
+    miu_message = miu.MiuMessage()
+    miu_message.message.Pack(inner_message)
+    return miu_message
+
+
+def convert_dict_to_proto(msg_dict, msg_type):
+    """
+    Create an instance of the message type given and fill out the
+    properties based on the msg_dict
+    """
+    msg = msg_type()
+    assign_to_proto_object(msg_dict, msg)
+
+    return msg
+
+
+def assign_to_proto_object(msg_property, proto):
+    """
+    Given a property dictionary and a proto object, assign values
+    to the fields using the keys in the dictionary.
+    """
+    desc = proto.DESCRIPTOR
+
+    # If the msg_property is a dictionary, it is a collection of
+    # fields to be assigned
+    if isinstance(msg_property, dict):
+        for field, value in msg_property.items():
+            # For each field in the dict, check it exists in the proto
+            if field in desc.fields_by_name:
+                # If it exists, check the value of the property OR
+                # check the type of the proto field.
+                # Get the field
+                proto_field = getattr(proto, field)
+                if isinstance(value, dict):
+                    # If it's a dictionary, then it's nested fields
+                    # Pass the field and the nested dict in
+                    assign_to_proto_object(value, proto_field)
+                else:
+                    try:
+                        # If it's not a dict then treat as a single value to be assigned
+                        # Check the type of the field. If it's a wrapper, handle specially
+                        field_desc = desc.fields_by_name[field]
+                        if field_desc.type == field_desc.TYPE_MESSAGE:
+                            proto_field.value = value
+                        elif field_desc.type == field_desc.TYPE_ENUM:
+                            enum_type = field_desc.enum_type
+                            possible_values = [v.number for v in enum_type.values]
+                            if value in possible_values:
+                                setattr(proto, field, value)
+                        else:
+                            setattr(proto, field, value)
+                    except:
+                        # Do not throw in the middle of assigning
+                        pass
+
+
+def convert_proto_to_dict(proto):
+    """
+    Given a protobuf object, convert its fields into
+    a collection of nested dictionaries
+    """
     return {}
+
 
 def compare_dicts(base, new):
     """
     Compare two dictionaries and return a new dict with keys that are
     only present in the new dict or that are present in both and the value
-    for that key is different
+    for that key is different and not empty
     """
     if not new:
         new = {}
     if not base or not isinstance(base, dict):
-        return new
+        base = {}
 
     ret = {}
     for (key, value) in new.items():
         if key in base:
             # Key is present, compare values
-            # Compare dictionaries if the values are dicts
+            # Compare dictionaries if the value is a dict
             if isinstance(value, dict):
-                ret[key] = compare_dicts(base[key], value)
+                if not value:
+                    continue
+                inner_compare = compare_dicts(base[key], value)
+                if inner_compare:
+                    ret[key] = inner_compare
             # Compare values as normal otherwise
             elif base[key] != value:
                 ret[key] = value
         else:
-            # Key wasn't present. Update ret dict
+            # Key wasn't present. Update ret dict removing empty or lists
+            if isinstance(value, dict):
+                v = remove_empty_dicts(value)
+                if not v:
+                    continue
             ret[key] = value
+    return ret
+
+
+def remove_empty_dicts(d):
+    """
+    Recursively removes empty dictionaries from an initial
+    dictionary
+    """
+    ret = {}
+    for key, value in d.items():
+        if isinstance(value, dict):
+            if not value:  # empty, ignore
+                continue
+            v = remove_empty_dicts(value)
+            if not v:
+                continue
+            ret[key] = v
+        else:
+            ret[key] = value
+
     return ret

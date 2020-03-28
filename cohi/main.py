@@ -103,9 +103,10 @@ class processManager (object):
         kwargs ['queues']   = {'fromHums': self.fromHums_q, 'toHums': self.toHums_q, 'log': self.log_q}
         kwargs ['event']    = eventHums
         kwargs ['logLevel'] = self.log_level
+        kwargs ['paths']    = {'eds': eds, 'config': config}
+        
         HUMS_process = mp.Process(target= pcIf.process, kwargs= kwargs, daemon= True)
         
-        kwargs ['paths']    = {'eds': eds, 'config': config}
         kwargs ['event']    = eventCo
         CO_process = mp.Process(target= canIf.process, kwargs= kwargs, daemon= True)
 
