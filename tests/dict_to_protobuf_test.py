@@ -36,44 +36,85 @@ def random_message_dict(request):
     return msg, msg_type
 
 
+@pytest.mark.repeat(20)
 def test_dict_to_protobuf_emru_control():
     msg_type = Ch20EmruControl
 
     expected_msg = msg_type()
 
     properties = {
-        "router_power_state": True,
-        "router_power_state": True,
-        "rs232_unit_power_state": True,
-        "pc_power_state": True,
-        "ugms_power_state": True,
-        "glass_pod_heater_on_lamp": True,
-        "camera_heater_on_lamp": True,
-        "mru_power_on_lamp": True,
-        "comms_ok_lamp": True,
-        "maintenance_required_lamp": True,
-        "system_fault_lamp": True,
-        "ups_support_lamp": True,
+        "router_power_state": random.choice([True, False]),
+        "router_power_state": random.choice([True, False]),
+        "rs232_unit_power_state": random.choice([True, False]),
+        "pc_power_state": random.choice([True, False]),
+        "ugms_power_state": random.choice([True, False]),
+        "glass_pod_heater_on_lamp": random.choice([True, False]),
+        "camera_heater_on_lamp": random.choice([True, False]),
+        "mru_power_on_lamp": random.choice([True, False]),
+        "comms_ok_lamp": random.choice([True, False]),
+        "maintenance_required_lamp": random.choice([True, False]),
+        "system_fault_lamp": random.choice([True, False]),
+        "ups_support_lamp": random.choice([True, False]),
     }
 
-    expected_msg.router_power_state.value = True
-    expected_msg.router_power_state.value = True
-    expected_msg.rs232_unit_power_state.value = True
-    expected_msg.pc_power_state.value = True
-    expected_msg.ugms_power_state.value = True
-    expected_msg.glass_pod_heater_on_lamp.value = True
-    expected_msg.camera_heater_on_lamp.value = True
-    expected_msg.mru_power_on_lamp.value = True
-    expected_msg.comms_ok_lamp.value = True
-    expected_msg.maintenance_required_lamp.value = True
-    expected_msg.system_fault_lamp.value = True
-    expected_msg.ups_support_lamp.value = True
+    for k, v in properties.items():
+        attr = getattr(expected_msg, k)
+        attr.value = v
+
+    proto_obj = pb.convert_dict_to_proto(properties, msg_type)
+
+    assert expected_msg == proto_obj
+
+@pytest.mark.repeat(20)
+def test_dict_to_protobuf_emru_status():
+    msg_type = Ch20EmruStatus
+
+    expected_msg = msg_type()
+
+    properties = {
+        "router_power_state": random.choice([True, False]),
+        "router_power_current": random.randrange(-1000.0, 1000.0),
+        "rs232_unit_power_state": random.choice([True, False]),
+        "rs232_unit_power_current": random.randrange(-1000.0, 1000.0),
+        "pc_power_state": random.choice([True, False]),
+        "pc_power_current": random.randrange(-1000.0, 1000.0),
+        "ugms_power_state": random.choice([True, False]),
+        "ugms_power_current": random.randrange(-1000.0, 1000.0),
+        "glass_pod_heater_on_lamp": random.choice([True, False]),
+        "camera_heater_on_lamp": random.choice([True, False]),
+        "mru_power_on_lamp": random.choice([True, False]),
+        "comms_ok_lamp": random.choice([True, False]),
+        "maintenance_required_lamp": random.choice([True, False]),
+        "system_fault_lamp": random.choice([True, False]),
+        "ups_support_lamp": random.choice([True, False]),
+        "ups_status": random.choice([True, False]),
+        "sm1_temperature": random.randrange(-1000.0, 1000.0),
+        "sm1_voltage": random.randrange(-1000.0, 1000.0),
+    }
+
+    for k, v in properties.items():
+        attr = getattr(expected_msg, k)
+        attr.value = v
+
+    errors = [
+        {
+            "component": "this is a component",
+            "message": "this is a message"
+        }
+    ]
+    properties["miu_errors"] = errors
+
+    for error in errors:
+        new_error = expected_msg.miu_errors.add()
+        new_error.component = error["component"]
+        new_error.message = error["message"]
 
     proto_obj = pb.convert_dict_to_proto(properties, msg_type)
 
     assert expected_msg == proto_obj
 
 
+@pytest.mark.repeat(20)
 def test_dict_to_protobuf_ugms_control():
     msg_type = Ch20UgmsControl
 
@@ -81,49 +122,46 @@ def test_dict_to_protobuf_ugms_control():
 
     properties = {
         "ecu_power_state": True,
-        "daq_power_state": True,
-        "clu_camera_supply_state": True,
-        "clu_laser_supply_state": True,
-        "left_camera_heater_power_state": True,
-        "left_glass_heater_power_state": True,
-        "left_enclosure_heater_power_state": True,
-        "right_enclosure_heater_power_state": True,
-        "right_glass_heater_power_state": True,
-        "right_camera_heater_power_state": True,
-        "pc_enable_state": True,
-        "left_laser_control": {
-            "request_laser_status": True,
-            "laser_state": 3,
-            "laser_class_rating": 2,
-        },
-        "right_laser_control": {
-            "request_laser_status": True,
-            "laser_state": 1,
-            "laser_class_rating": 3,
-        },
+        "daq_power_state": random.choice([True, False]),
+        "clu_camera_supply_state": random.choice([True, False]),
+        "clu_laser_supply_state": random.choice([True, False]),
+        "left_camera_heater_power_state": random.choice([True, False]),
+        "left_glass_heater_power_state": random.choice([True, False]),
+        "left_enclosure_heater_power_state": random.choice([True, False]),
+        "right_enclosure_heater_power_state": random.choice([True, False]),
+        "right_glass_heater_power_state": random.choice([True, False]),
+        "right_camera_heater_power_state": random.choice([True, False]),
+        "pc_enable_state": random.choice([True, False]),
     }
 
-    expected_msg.ecu_power_state.value = True
-    expected_msg.daq_power_state.value = True
-    expected_msg.clu_camera_supply_state.value = True
-    expected_msg.clu_laser_supply_state.value = True
-    expected_msg.left_camera_heater_power_state.value = True
-    expected_msg.left_glass_heater_power_state.value = True
-    expected_msg.left_enclosure_heater_power_state.value = True
-    expected_msg.right_enclosure_heater_power_state.value = True
-    expected_msg.right_glass_heater_power_state.value = True
-    expected_msg.right_camera_heater_power_state.value = True
-    expected_msg.pc_enable_state.value = True
+    for k, v in properties.items():
+        attr = getattr(expected_msg, k)
+        attr.value = v
+
+    left = {
+        "request_laser_status": random.choice([True, False]),
+        "laser_state": random.randint(1, 3),
+        "laser_class_rating": random.randint(1, 3),
+    }
+
+    right = {
+        "request_laser_status": random.choice([True, False]),
+        "laser_state": random.randint(1, 3),
+        "laser_class_rating": random.randint(1, 3),
+    }
+
+    properties["left_laser_control"] = left
+    properties["right_laser_control"] = right
 
     left_laser = expected_msg.left_laser_control
-    left_laser.request_laser_status.value = True
-    left_laser.laser_state = 3
-    left_laser.laser_class_rating = 2
+    left_laser.request_laser_status.value = left["request_laser_status"]
+    left_laser.laser_state = left["laser_state"]
+    left_laser.laser_class_rating = left["laser_class_rating"]
 
     right_laser = expected_msg.right_laser_control
-    right_laser.request_laser_status.value = True
-    right_laser.laser_state = 1
-    right_laser.laser_class_rating = 3
+    right_laser.request_laser_status.value = right["request_laser_status"]
+    right_laser.laser_state = right["laser_state"]
+    right_laser.laser_class_rating = right["laser_class_rating"]
 
     proto_obj = pb.convert_dict_to_proto(properties, msg_type)
 

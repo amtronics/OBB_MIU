@@ -13,7 +13,7 @@
       "control_message_type": "ch20.ch20_emru_control_pb2.Ch20EmruControl",
       "status_message_type": "ch20.ch20_emru_status_pb2.Ch20EmruStatus"
     },
-    "remote_port": 5000,
+    "remote_port": 5001,
     "local_port": 5000
   },
 

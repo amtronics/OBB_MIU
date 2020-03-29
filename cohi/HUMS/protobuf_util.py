@@ -6,6 +6,7 @@ import google.protobuf as pb
 
 import miu_message_pb2 as miu
 
+
 def unpack_proto_any_object(proto_object, msg_type):
     """
     Given a message type, attempt to unpack it from the proto_object
@@ -15,6 +16,7 @@ def unpack_proto_any_object(proto_object, msg_type):
     if unpack:
         return msg
     raise Exception()
+
 
 def create_miu_message(inner_message):
     """
@@ -57,6 +59,11 @@ def assign_to_proto_object(msg_property, proto):
                     # If it's a dictionary, then it's nested fields
                     # Pass the field and the nested dict in
                     assign_to_proto_object(value, proto_field)
+                elif isinstance(value, list):
+                    # If it's a list, then it's a repeated field
+                    for prop in value:
+                        repeated = proto_field.add()
+                        assign_to_proto_object(prop, repeated)
                 else:
                     try:
                         # If it's not a dict then treat as a single value to be assigned
@@ -66,7 +73,8 @@ def assign_to_proto_object(msg_property, proto):
                             proto_field.value = value
                         elif field_desc.type == field_desc.TYPE_ENUM:
                             enum_type = field_desc.enum_type
-                            possible_values = [v.number for v in enum_type.values]
+                            possible_values = [
+                                v.number for v in enum_type.values]
                             if value in possible_values:
                                 setattr(proto, field, value)
                         else:
@@ -81,7 +89,31 @@ def convert_proto_to_dict(proto):
     Given a protobuf object, convert its fields into
     a collection of nested dictionaries
     """
-    return {}
+    properties = {}
+
+    for (field_desc, field) in proto.ListFields():
+        field_name = field_desc.name
+        if field_desc.label == field_desc.LABEL_REPEATED:
+            # The field is repeated
+            properties[field_name] = [
+                convert_proto_to_dict(repeated) for repeated in field]
+        elif field_desc.type == field_desc.TYPE_MESSAGE:
+            # Check single field called "value"
+            message_descriptor = field_desc.message_type
+            if len(message_descriptor.fields_by_name) == 1 and "value" in message_descriptor.fields_by_name:
+                # Wrapper field
+                properties[field_name] = field.value
+            else:
+                # Recurse
+                inner_message_properties = convert_proto_to_dict(field)
+                properties[field_name] = inner_message_properties
+        elif field_desc.type == field_desc.TYPE_ENUM:
+            properties[field_name] = field
+        else:
+            # Add the field value to the property dictionary
+            properties[field_name] = field
+
+    return properties
 
 
 def compare_dicts(base, new):
