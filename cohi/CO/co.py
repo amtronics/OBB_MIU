@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Mar 27 2020
+Last Modified: Mon Mar 30 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -19,12 +19,9 @@ import canopen, platform
 import time, queue, os, sys
 
 from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage
-from cohi.CO.error_handler import NmtHandler
+from cohi.CO.error_handler import NMTManager
 from cohi.pi_hal import GPIO, TempHumiditySensor
 
-
-## Putting CO Configs here  for now
-CO_SYNC_INTERVAL = 0.5 #seconds
 
 def log_config(queue, level):
     h = logging.handlers.QueueHandler(queue)  # Just the one handler needed
@@ -61,25 +58,25 @@ def process(queues, event, logLevel, paths):
             co_network.connect(channel='can0', bustype='socketcan')
         elif _plat == 'Windows':
             co_network.connect(bustype='kvaser', channel=0, bitrate=500000)
-
-        logging.info ("sleeping for 2 seconds to scan the bus...")
-        time.sleep (2)
-    
     except OSError as k:
         logging.warning (k)
         return (1)
 
+    nmt_manager     =   NMTManager (co_network)
     
+    ret = False
+    while not ret:
+        ret = nmt_manager.start ()
+
     hums_message    =   HUMSMessage ()
     co_big_object   =   ConfigDictionary(config_path, hums_message)
-    nmt_handler     =   NmtHandler(co_network)
     temp_sensor     =   TempHumiditySensor ('0', co_big_object.miu)
 
     #check to see if all nodes are present as per config
     ids_in_config = [i for i in co_big_object.nodes_in_config]
     if (set(co_network.scanner.nodes) != set (ids_in_config)):
         absent_nodes = set (ids_in_config) - set(co_network.scanner.nodes) 
-        logging.warning (f"Not all nodes present on the bus, absent nodes are: {absent_nodes}")
+        logging.debug (f"Not all nodes present on the bus, absent nodes are: {absent_nodes}")
 
     process_commands.rpdo_map = co_big_object.rpdo_map  #get the FromHums RPDO mapping for the commands and pass it to the function
     process_commands.network = co_network
@@ -109,10 +106,6 @@ def process(queues, event, logLevel, paths):
             except Exception:
                 logging.warning (f'{node_type} at {node_id} not available for RPDO mapping')
 
-    #updates list of nodes we monitor based on nodes added to the network
-    #hence it needs to be called after all nodes are added to the network
-    nmt_handler.update_node_list () 
-    co_network.sync.start(CO_SYNC_INTERVAL)
     
     last = time.monotonic()
 
@@ -124,9 +117,9 @@ def process(queues, event, logLevel, paths):
 
                 ### send protobuff to tohumsQ ###
                 #Get Error Message
-                errors = nmt_handler.check_for_errors()
-                if nmt_handler.reset_requried:
-                    logging.warning ('restarting the bus')
+                errors = nmt_manager.manage ()
+
+                if nmt_manager.reset_requried:
                     bus_pwr.restart ()
 
                 #Update hums Message with error message

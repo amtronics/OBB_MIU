@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 23 2020
+Last Modified: Mon Mar 30 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -18,152 +18,204 @@ import time, canopen
 from enum import IntEnum, Enum
 import logging
 
-class NodeRecoveryState (IntEnum):
-    SEND_NMT_OPERATIONAL = 1
-    SEND_NMT_RESET = 2
-    SEND_BUS_RESET = 3
-    UNSPECIFIED = 4
 
-class ErrorReportCodes (Enum):
-    OK = "OK"
-    HEARTBEAT_TIMEDOUT = "Heartbeat timeout"
-    NO_HEARTBEAT = "Absent"
-    NON_OPERATIONAL = "Non-Operational"
-    NMT_RESET = "Device Reset"
-    BUS_RESET = "Bus Reset"
+class ReportCodes (Enum):
+    OK = "Slave OK, nothign to report"
+    SLAVE_NON_OPERATIONAL = "Slave is not Operational"
+    SLAVE_ABSENT = "Slave is not on the network"
+    BUS_RESTART = "Restarting the bus"
+    SLAVE_RESTART = "Restarting the Slave"
+
+class RemedialActions (IntEnum):
+    SET_OPERATIONAL = 1,
+    RESET_DEVICE = 2,
+    RESET_BUS = 3,
+    IGNORE = 4
 
 
-class ErrorObject (object):
-    def __init__ (self, node_id):
-        self.module = node_id
-        self.errorReportCode = ErrorReportCodes.OK
-    
+class HBStorer (object):
+    def __init__(self, time=None, state=None):
+        self.time = time
+        self.state = state
+        self._condition = ReportCodes.OK
+        self.fix = RemedialActions.SET_OPERATIONAL
+
     @property
-    def error_message (self):
-        return ({str(self.module): self.errorReportCode.value} )
+    def condition (self):
+        return self._condition
+
+    @condition.setter 
+    def condition (self, new_condition):
+        if new_condition in ReportCodes:
+            self._condition = new_condition
+        else:
+            raise ValueError ("Invalid Code")
 
 
-
-class NodeError (object):
-    def __init__ (self, timestamp, state, node_id):
-        self.id = node_id
-        self.state = state
-        self.timestamp = timestamp
-        self.nmt_error = ErrorObject (self.id)
-        self.ignore_for_reset = False #further errors on this node will not trigger bus reset
-        self.emcy_error = ErrorObject (self.id)
-        self.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL 
-    
-    def clear (self):
-        self.nmt_error = ErrorObject (self.id)
-        self.ignore_for_reset = False
-        self.emcy_error = ErrorObject (self.id)
-        self.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL 
-
-    def set_new_states (self, timestamp, state):
-        self.state = state
-        self.timestamp = timestamp            
-
-    
-
-class NmtHandler (object):
-    CO_HEARTBEAT_TIMEOUT_PERIOD = 10 #in seconds
+class NMTManager (object):
+    NODE_BOOT_TIME = 5 #seconds
+    HB_TIMEOUT_PERIOD = 10#seconds
+    CO_SYNC_INTERVAL = 0.5 #seconds
 
     def __init__ (self, network):
-        self.nodes_list = {}
-        self.network = network
-        self._reset_requried = False
+        self.network = canopen.Network() #######REMOVE THIS
+        #self.network = network #####ADD THIS
+        self.past_hb = {}
+        self._restart_required = False
+        self.is_initialised = False
+
+    def start (self):
+        '''
+        Returns 1 when manager is ready
+        Could be placed in a while loop
+        '''
+
+        self.state = 0
+
+        if self.state == 0:
+            #Reset all node to a know state
+            self.network.nmt.state = 'RESET COMMUNICATION'
+            self.network.nmt.state = 'RESET'
+            self.__command_time = time.monotonic ()
+            self.state = 1
+            logging.info ("waiting for slave boot-ups")
+        
+        if self.state == 1:
+            #wait for command to finish and nodes to reset
+            if time.monotonic() > self.__command_time + self.NODE_BOOT_TIME:
+                self.state = 2
+        
+        if self.state == 2:
+            #bring known nodes (based on config) to operational
+            #do not send as a broadcast, only bring the known nodes
+            for node_id in self.network:
+                self.past_hb [node_id] = HBStorer (
+                    time= self.network.nodes [node_id].nmt.timestamp,
+                    state= self.network.nodes [node_id].nmt.state
+                )
+
+                self.network.nodes [node_id].nmt.state = 'OPERATIONAL'
+            
+            self.__command_time = time.monotonic ()       
+            self.state = 3
+        
+        if self.state == 3:
+            #wait for command
+            if time.monotonic() > self.__command_time + 0.5 :
+                self.state == 4
+
+        if self.state == 4:
+            self.is_initialised = True
+            self.network.sync.start(self.CO_SYNC_INTERVAL)
+
+
+
+            return 1
+        else:
+            return 0
+
 
     @property
     def reset_requried (self):
-        if (self._reset_requried):
-            self._reset_requried = False
-            self.errors_to_report.update ({'bus': ErrorReportCodes.BUS_RESET.value})
+        if (self._restart_required):
+            self._restart_required = False
+            self._error_report.update ({'bus': RemedialActions.RESET_BUS.value})
+            self.is_initialised = False
+            self.network.sync.stop()
             return True
         else:
             return False
 
 
-    def update_node_list (self):
-        for node in self.network:
-            self.nodes_list [node] = NodeError (
-                        timestamp= self.network [node].nmt.timestamp,
-                        state= self.network [node].nmt.state,
-                        node_id = node)
 
-    def check_for_errors (self):
-        self.errors_to_report = {}
-        
-        for node in self.network:
-            network_node = self.network[node]
-            error_node = self.nodes_list [node]
-            nmt_error = error_node.nmt_error #ErrorObject
+    def manage (self):
 
-            #if no msg from node since software start, restart bus:
-            if network_node.nmt.timestamp is None:
-                if not error_node.ignore_for_reset:
-                    self._reset_requried = True
-                    error_node.ignore_for_reset = True
+        if not self.is_initialised :
+            self.start ()
+            return
+
+        self._error_report = {}
+
+        #### The main checking loop ####
+        for node in self.network.nodes:
+            current_state = node.nmt.state
+            current_timestamp = node.nmt.timestamp
+            node_id = node.node_id
+
+            ##logic ##
+            if self.past_hb [node_id].condition == ReportCodes.OK:
+                if current_state != 'OPERATIONAL':
+                    self.past_hb [node_id].condition = ReportCodes.SLAVE_NON_OPERATIONAL
+
+                elif current_timestamp == None:
+                    self.past_hb [node_id].condition = ReportCodes.SLAVE_ABSENT
+                    
+                elif time.time () >= current_timestamp + self.HB_TIMEOUT_PERIOD:
+                    self.past_hb [node_id].condition = ReportCodes.SLAVE_ABSENT
+
+                else:
+                    #slave is fine 
+                    self.past_hb [node_id].fix = RemedialActions.SET_OPERATIONAL
+
+
+            elif self.past_hb [node_id].condition == ReportCodes.SLAVE_NON_OPERATIONAL:
+                #node is in non-operational state
+                if current_state  == 'OPERATIONAL':
+                    #node recovered
+                    self.past_hb [node_id].condition = ReportCodes.OK
                 
-                if nmt_error.errorReportCode != ErrorReportCodes.NO_HEARTBEAT:
-                    nmt_error.errorReportCode = ErrorReportCodes.NO_HEARTBEAT
-                    self.errors_to_report.update (nmt_error.error_message)
+                else:
+                    #remedial actions
+                    if self.past_hb [node_id].fix == RemedialActions.IGNORE:
+                        continue
+
+                    self._error_report.update ({node_id: ReportCodes.SLAVE_NON_OPERATIONAL.value})
+
+                    if self.past_hb [node_id].fix == RemedialActions.SET_OPERATIONAL:
+                        #set operational
+                        node.nmt.state = 'OPERATIONAL'
+                        self.past_hb [node_id].fix = RemedialActions.RESET_DEVICE
+                    
+                    if self.past_hb [node_id].fix == RemedialActions.RESET_DEVICE:
+                        node.nmt.state = 'RESET'
+                        self.past_hb [node_id].fix = RemedialActions.RESET_BUS
+                    
+                    if self.past_hb [node_id].fix == RemedialActions.RESET_BUS:
+                        self._restart_required = True
+                        self.past_hb [node_id].fix = RemedialActions.IGNORE
+                    
                 
-
-            #if operational and not timedout, clear errors     
-            elif ((time.time () - network_node.nmt.timestamp) < NmtHandler.CO_HEARTBEAT_TIMEOUT_PERIOD) and (
-                    network_node.nmt.state == 'OPERATIONAL'):
-                
-                error_node.clear () 
-                continue
-
-            #if timedout, restart the bus; node has gone offline 
-            elif ((time.time () - network_node.nmt.timestamp) > NmtHandler.CO_HEARTBEAT_TIMEOUT_PERIOD):
-                if not error_node.ignore_for_reset:
-                    self._reset_requried = True
-                    error_node.ignore_for_reset = True      
-                
-                if nmt_error.errorReportCode != ErrorReportCodes.HEARTBEAT_TIMEDOUT:
-                    nmt_error.errorReportCode = ErrorReportCodes.HEARTBEAT_TIMEDOUT
-                    self.errors_to_report.update (nmt_error.error_message)
-
-
-            #not operational, no problem reset the node!
-            elif network_node.nmt.state != 'OPERATIONAL':
-                if error_node.recovery_state == NodeRecoveryState.SEND_NMT_OPERATIONAL:
-                    network_node.nmt.state = 'OPERATIONAL'
-                    error_node.recovery_state = NodeRecoveryState.SEND_NMT_RESET
-                
-                elif error_node.recovery_state == NodeRecoveryState.SEND_NMT_RESET:  
-                    network_node.nmt.send_command (canopen.nmt.NMT_COMMANDS ['RESET'])
-                    error_node.recovery_state = NodeRecoveryState.SEND_BUS_RESET
-
-                    if nmt_error.errorReportCode != ErrorReportCodes.NMT_RESET:
-                        nmt_error.errorReportCode = ErrorReportCodes.NMT_RESET
-                        self.errors_to_report.update (nmt_error.error_message)
-
-
-                elif error_node.recovery_state == NodeRecoveryState.SEND_BUS_RESET:  
-                    self._reset_requried = True
-                    error_node.ignore_for_reset = True
-                    error_node.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL
-
-
-                else: #shouldnt get here
-                    error_node.recovery_state = NodeRecoveryState.SEND_NMT_OPERATIONAL
             
-            #if node was not present but now is, add the tpdo callback for it
-            if (error_node.timestamp is None) and (network_node.nmt.timestamp is not None) :
-                logging.info (f"Node {network_node.id} joined the bus")
-                try:
-                    network_node.tpdo.read ()
-                    network_node.rpdo.read ()
-                except Exception:
-                    logging.warning (f'{network_node.id} cannot be added to PDO mappings')
+            elif self.past_hb [node_id].condition == ReportCodes.SLAVE_ABSENT:
+                if current_timestamp == None: 
+                    self.past_hb [node_id].fix = RemedialActions.IGNORE
+
+                elif (time.time () > current_timestamp + self.HB_TIMEOUT_PERIOD):
+                    if self.past_hb [node_id].fix != RemedialActions.IGNORE:
+                        self._error_report.update ({node_id: ReportCodes.SLAVE_ABSENT.value})
+                        self.past_hb [node_id].fix = RemedialActions.IGNORE
+                        self._restart_required  = True
+                    
+                else:
+                    #node cameback from the dead
+                    self.past_hb [node_id].condition = ReportCodes.OK
+
+                    try:
+                        node.tpdo.read ()
+                        node.rpdo.read ()
+                    except Exception:
+                        logging.warning (f'{node_id} cannot be added to PDO mappings')
                 
 
-            #store current states in the object
-            error_node.set_new_states(state= network_node.nmt.state, timestamp=network_node.nmt.timestamp)     
+            
+            self.past_hb [node_id].time = current_timestamp
+            self.past_hb [node_id].state = current_state
+
+            return (self._error_report.copy())
+
+            
+            
+
+
         
-        return (self.errors_to_report)
-        
+

@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Mar 27 2020
+Last Modified: Mon Mar 30 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 16th 2020, 9:43:44 am
@@ -135,5 +135,9 @@ class GPIO (HAL):
         self.set_on     = lambda: self._update_parameters('value', '1'); self._on = True
         self.set_off    = lambda: self._update_parameters('value', '0'); self._on = False
         self.close      = lambda: self._base_gpio._update_parameters ('unexport', str(name)) #sets it as input
-        self.restart    = lambda: self.set_off (); time.sleep(0.5); self.set_on ()
+    
+    def restart (self):
+        self.set_off ()
+        time.sleep(0.1)
+        self.set_on ()
 
