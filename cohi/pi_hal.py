@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 30 2020
+Last Modified: Tue Mar 31 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 16th 2020, 9:43:44 am
@@ -58,15 +58,45 @@ class HAL (object):
             return True
 
 
-class TempHumiditySensor (HAL):
-    def __init__(self, name, mapping):
-        self._base_path = "/sys/class/hwmon"
-        full_path = os.path.join(self._base_path, "hwmon"+ str(name))
+
+class CurrentSense (HAL):
+    def __init__(self, mapping):
+        self._base_path = "/sys/bus/iio/devices"
+        name = 'iio:device0'
+        full_path = os.path.join(self._base_path, name)
         super().__init__ (full_path)
         self._mapping = mapping
         #logging.info (mapping)
 
-    def get_readings (self):
+    def get (self):
+
+        try:
+            #drop the \n
+            current_raw   = int (self._get_parameters('in_voltage_raw')[:-1])
+            
+            readings =  (
+                self._mapping ['current']['name'], 
+                current_raw * self._mapping ['current']['scale']
+            )
+
+        except Exception as k:
+            logging.exception (k)
+            
+        return readings
+
+
+
+
+class TempHumiditySensor (HAL):
+    def __init__(self, mapping):
+        self._base_path = "/sys/class/hwmon"
+        name = 'hwmon0'
+        full_path = os.path.join(self._base_path, name)
+        super().__init__ (full_path)
+        self._mapping = mapping
+        #logging.info (mapping)
+
+    def get (self):
 
         try:
             #drop the \n

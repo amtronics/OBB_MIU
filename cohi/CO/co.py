@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 30 2020
+Last Modified: Tue Mar 31 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -20,7 +20,7 @@ import time, queue, os, sys
 
 from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage
 from cohi.CO.error_handler import NMTManager
-from cohi.pi_hal import GPIO, TempHumiditySensor
+from cohi.pi_hal import GPIO, TempHumiditySensor, CurrentSense
 
 
 def log_config(queue, level):
@@ -63,23 +63,15 @@ def process(queues, event, logLevel, paths):
         return (1)
 
     nmt_manager     =   NMTManager (co_network)
-    
-    ret = False
-    while not ret:
-        ret = nmt_manager.start ()
-
     hums_message    =   HUMSMessage ()
     co_big_object   =   ConfigDictionary(config_path, hums_message)
-    temp_sensor     =   TempHumiditySensor ('0', co_big_object.miu)
-
-    #check to see if all nodes are present as per config
-    ids_in_config = [i for i in co_big_object.nodes_in_config]
-    if (set(co_network.scanner.nodes) != set (ids_in_config)):
-        absent_nodes = set (ids_in_config) - set(co_network.scanner.nodes) 
-        logging.debug (f"Not all nodes present on the bus, absent nodes are: {absent_nodes}")
+    temp_sensor     =   TempHumiditySensor (co_big_object.miu)
+    current_sensor  =   CurrentSense (co_big_object.miu)
 
     process_commands.rpdo_map = co_big_object.rpdo_map  #get the FromHums RPDO mapping for the commands and pass it to the function
     process_commands.network = co_network
+    nmt_manager.prepare_bus ()
+
 
     for node_id, node_type in co_big_object.nodes_in_config.items():
         try:
@@ -106,9 +98,11 @@ def process(queues, event, logLevel, paths):
             except Exception:
                 logging.warning (f'{node_type} at {node_id} not available for RPDO mapping')
 
-    
-    last = time.monotonic()
+    nmt_manager.update_network (co_network)
+    nmt_manager.start_bus ()
+       
 
+    last = time.monotonic()
     #THE infinite loop
     while event.is_set():
         try:
@@ -120,16 +114,21 @@ def process(queues, event, logLevel, paths):
                 errors = nmt_manager.manage ()
 
                 if nmt_manager.reset_requried:
+                    logging.warning ("Restarting the CAN bus")
                     bus_pwr.restart ()
 
                 #Update hums Message with error message
                 hums_message.errors = errors
 
                 #temp/humidity sensor
-                temp_hum = temp_sensor.get_readings ()
+                temp_hum = temp_sensor.get ()
                 for param, value in temp_hum:
                     hums_message.add_fields (param, value)
-        
+
+                #current_sense
+                param, value = current_sensor.get ()
+                hums_message.add_fields (param, value)
+
                 # Get status message
                 msg = hums_message.get_message ()
 
@@ -156,8 +155,13 @@ def process(queues, event, logLevel, paths):
             break
             
     logging.warning ("CO Stopped! - Disconnecting from CAN bus!")
-    co_network.sync.stop()
-    co_network.disconnect ()
+    try:
+        co_network.sync.stop()
+        co_network.disconnect ()
+
+    except Exception:
+        pass
+
     bus_pwr.close()
         
         

@@ -10,7 +10,8 @@
 
     "MainInterfaceUnit": {
         "temperature": {"name": "miu_temperature", "scale": 0.001 },
-        "humidity": {"name": "miu_humidity", "scale": 0.001 } 
+        "humidity": {"name": "miu_humidity", "scale": 0.001 },
+        "current": {"name": "can_current", "scale": 0.039 }
         
     },
 
