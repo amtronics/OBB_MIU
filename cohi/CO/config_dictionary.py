@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Mon Mar 23 2020
+Last Modified: Thu Apr 02 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -137,12 +137,13 @@ class ConfigDictionary (object):
                                         raise (InvalidConfigError(f'duplicate channel name [{item}]'))
         
         #check FromHums Tree
-        keys = ['node', 'channel', 'rpdo']
+        keys_to_check = ['node', 'channel', 'rpdo', 'default']
         rpdo_map = self.__configjson ['FromHums']
         for command in rpdo_map:
-            for key in keys:
-                if key not in rpdo_map [command]:
-                    raise (InvalidConfigError(f'{key} not in FromHums[{command}]')) 
+            keys_present = [k for k in rpdo_map[command]]
+            if not all (elem in keys_present for elem in keys_to_check):
+                logging.warning (keys_present, command)
+                raise (InvalidConfigError('FromHums')) 
 
         self.scaling = self.__configjson ['Scaling']
         self.eds_file = self.__configjson ["EDSPaths"]

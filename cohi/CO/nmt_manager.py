@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Mar 31 2020
+Last Modified: Thu Apr 02 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, March 2nd 2020, 10:42:11 am
@@ -17,7 +17,7 @@ Date      	By	Comments
 import time, canopen
 from enum import IntEnum, Enum
 import logging
-
+from cohi.CO.command_handler import CommandHandler
 
 class ReportCodes (Enum):
     OK = "Slave OK, nothign to report"
@@ -64,6 +64,7 @@ class NMTManager (object):
         self._sync_disabled = True
         self.state = 'UNINITIALISED'
 
+
     def prepare_bus (self):
 
         if self.state == 'UNINITIALISED':
@@ -74,10 +75,12 @@ class NMTManager (object):
             time.sleep (self.NODE_BOOT_TIME)
             self.state = 'SET_OPERATIONAL'
 
-    def update_network (self, network):
-        self.network = network
+
 
     def start_bus (self):    
+        '''
+        prepare_bus () should be called before this function
+        '''
 
         if self.state == 'SET_OPERATIONAL':
             #bring known nodes (based on config) to operational
@@ -101,10 +104,9 @@ class NMTManager (object):
         
 
     @property
-    def reset_requried (self):
+    def reset_required (self):
         if (self._restart_required):
             self._restart_required = False
-            self._error_report.update ({'bus': RemedialActions.RESET_BUS.value})
             self.state = 'UNINITIALISED'
             try:
                 self.network.sync.stop()
@@ -118,11 +120,6 @@ class NMTManager (object):
 
 
     def manage (self):
-
-        if self.state != 'INITIALISED' :
-            self.prepare_bus ()
-            self.start_bus ()
-            return
 
         #wille raise an exception if there's a fatal error in receiving thread
         self.network.check ()
@@ -226,7 +223,8 @@ class NMTManager (object):
             if self._sync_disabled:
                 self.network.sync.start (self.CO_SYNC_INTERVAL) 
 
-
+        if self._restart_required  == True:
+            self._error_report.update ({'bus': ReportCodes.BUS_RESTART.value})
         
         return (self._error_report.copy())
 

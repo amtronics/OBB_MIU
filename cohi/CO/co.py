@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Mar 31 2020
+Last Modified: Thu Apr 02 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, February 12th 2020, 2:37:04 pm
@@ -19,9 +19,9 @@ import canopen, platform
 import time, queue, os, sys
 
 from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage
-from cohi.CO.error_handler import NMTManager
+from cohi.CO.nmt_manager import NMTManager
 from cohi.pi_hal import GPIO, TempHumiditySensor, CurrentSense
-
+from cohi.CO.command_handler import CommandHandler
 
 def log_config(queue, level):
     h = logging.handlers.QueueHandler(queue)  # Just the one handler needed
@@ -62,16 +62,14 @@ def process(queues, event, logLevel, paths):
         logging.warning (k)
         return (1)
 
-    nmt_manager     =   NMTManager (co_network)
     hums_message    =   HUMSMessage ()
     co_big_object   =   ConfigDictionary(config_path, hums_message)
     temp_sensor     =   TempHumiditySensor (co_big_object.miu)
     current_sensor  =   CurrentSense (co_big_object.miu)
-
-    process_commands.rpdo_map = co_big_object.rpdo_map  #get the FromHums RPDO mapping for the commands and pass it to the function
-    process_commands.network = co_network
+    command_handler =   CommandHandler (co_network, co_big_object.rpdo_map)    
+    nmt_manager     =   NMTManager (co_network)
+    
     nmt_manager.prepare_bus ()
-
 
     for node_id, node_type in co_big_object.nodes_in_config.items():
         try:
@@ -98,10 +96,9 @@ def process(queues, event, logLevel, paths):
             except Exception:
                 logging.warning (f'{node_type} at {node_id} not available for RPDO mapping')
 
-    nmt_manager.update_network (co_network)
-    nmt_manager.start_bus ()
-       
-
+    nmt_manager.start_bus ()  
+    command_handler.set_defaults ()
+     
     last = time.monotonic()
     #THE infinite loop
     while event.is_set():
@@ -111,21 +108,28 @@ def process(queues, event, logLevel, paths):
 
                 ### send protobuff to tohumsQ ###
                 #Get Error Message
-                errors = nmt_manager.manage ()
+                errors = {}
+                if nmt_manager.state == 'INITIALISED':
+                    errors = nmt_manager.manage ()
+                else:
+                    nmt_manager.prepare_bus ()
+                    nmt_manager.start_bus ()
+                    command_handler.set_defaults ()
 
-                if nmt_manager.reset_requried:
+
+                if nmt_manager.reset_required:
                     logging.warning ("Restarting the CAN bus")
                     bus_pwr.restart ()
 
                 #Update hums Message with error message
                 hums_message.errors = errors
 
-                #temp/humidity sensor
+                #add temp/humidity 
                 temp_hum = temp_sensor.get ()
                 for param, value in temp_hum:
                     hums_message.add_fields (param, value)
 
-                #current_sense
+                #add current 
                 param, value = current_sensor.get ()
                 hums_message.add_fields (param, value)
 
@@ -144,7 +148,7 @@ def process(queues, event, logLevel, paths):
             except queue.Empty:
                 pass
             else:
-                process_commands (hums_command)
+                command_handler.process (hums_command)
     
             time.sleep (0.5) 
 
@@ -163,44 +167,4 @@ def process(queues, event, logLevel, paths):
         pass
 
     bus_pwr.close()
-        
-        
-
-def process_commands (hums_command):
-    '''
-    Param @hums_command: a dictionary with name and value of channels to change
-    '''
-    #Create a dict of RPDOs that need to be sent after this:
-    rpdos_to_transmit = {}
-
-    rpdo_map = process_commands.rpdo_map
-    network = process_commands.network 
-    
-    for command_name, command_value in hums_command.items():
-        try:
-            node_id = int (rpdo_map [command_name]['node'])
-            channel_name = rpdo_map [command_name]['channel']
-            rpdo_number = int (rpdo_map [command_name]['rpdo'])
-        except Exception:
-            logging.warning (f'[{command_name}] not in configuration')
-            continue
-        
-        try:
-            network [node_id].rpdo [rpdo_number][channel_name].raw = command_value
-        except Exception:
-            #unknown exception
-            logging.debug (f'Node {node_id} RPDOs Not loaded, possibly because node is absent. Command is not processed')            
-            continue
-        else:
-            if node_id not in rpdos_to_transmit:
-                rpdos_to_transmit [node_id] = []
-
-            if rpdo_number not in rpdos_to_transmit [node_id]:
-                rpdos_to_transmit [node_id].append (rpdo_number)
-       
-
-    for node_id in rpdos_to_transmit:
-        for rpdo_id in rpdos_to_transmit [node_id]:
-            network [node_id].rpdo [rpdo_id].transmit () 
-     
         
