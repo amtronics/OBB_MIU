@@ -7,6 +7,11 @@
   "UpdateRate": 1.0,
   "VariableLaser0": "No",
 
+    "MainInterfaceUnit": {
+        "temperature": {"name": "miu_temperature", "scale": 0.001 },
+        "humidity": {"name": "miu_humidity", "scale": 0.001 },
+        "current": {"name": "can_current", "scale": 0.039 }
+        
   "TrueTrakComms": {
     "messages": {
       "module": "ch20",
@@ -254,57 +259,27 @@
       "rpdo": "1"
     },
 
-    "right_enclosure_heater_power_state": {
-      "node": "10",
-      "channel": "SM_RX.switch_line_1",
-      "rpdo": "1"
-    },
-    "right_glass_heater_power_state": {
-      "node": "10",
-      "channel": "SM_RX.switch_line_2",
-      "rpdo": "1"
-    },
-    "right_camera_heater_power_state": {
-      "node": "10",
-      "channel": "SM_RX.switch_line_3",
-      "rpdo": "1"
-    },
+    "FromHums": {   
+        "ecu_power_state": {"node":"8", "channel": "SM_RX.switch_line_1", "rpdo": "1", "default": "0"}, 
+        "daq_power_state": {"node":"8", "channel": "SM_RX.switch_line_2", "rpdo": "1", "default": "0"}, 
+        "clu_camera_supply_state": {"node":"8", "channel": "SM_RX.switch_line_3", "rpdo": "1", "default": "0"}, 
+        "clu_laser_supply_state": {"node":"8", "channel": "SM_RX.switch_line_4", "rpdo": "1", "default": "0"},
+        
+        "left_camera_heater_power_state": {"node":"9", "channel": "SM_RX.switch_line_1", "rpdo": "1", "default": "0"},
+        "left_glass_heater_power_state": {"node":"9", "channel":"SM_RX.switch_line_2", "rpdo": "1", "default": "0"},
+        "left_enclosure_heater_power_state": {"node":"9", "channel": "SM_RX.switch_line_3", "rpdo": "1", "default": "0"},
 
-    "right_laser_control.request_laser_status": {
-      "node": "16",
-      "channel": "CLU_RX.laser1_req_status",
-      "rpdo": "1"
-    },
-    "right_laser_control.laser_state": {
-      "node": "16",
-      "channel": "CLU_RX.laser1_set_state",
-      "rpdo": "1"
-    },
-    "right_laser_control.laser_class_rating": {
-      "node": "16",
-      "channel": "CLU_RX.laser1_set_power",
-      "rpdo": "1"
-    },
-    "left_laser_control.request_laser_status": {
-      "node": "16",
-      "channel": "CLU_RX.laser2_req_status",
-      "rpdo": "2"
-    },
-    "left_laser_control.laser_state": {
-      "node": "16",
-      "channel": "CLU_RX.laser2_set_state",
-      "rpdo": "2"
-    },
-    "left_laser_control.laser_class_rating": {
-      "node": "16",
-      "channel": "CLU_RX.laser2_set_power",
-      "rpdo": "2"
-    },
+        "right_enclosure_heater_power_state": {"node":"10", "channel": "SM_RX.switch_line_1", "rpdo": "1", "default": "0"},
+        "right_glass_heater_power_state": {"node":"10", "channel":"SM_RX.switch_line_2", "rpdo": "1", "default": "0"},
+        "right_camera_heater_power_state": {"node":"10", "channel": "SM_RX.switch_line_3", "rpdo": "1", "default": "0"},
 
-    "pc_enable_state": {
-      "node": "24",
-      "channel": "ECU_RX.pc_enable",
-      "rpdo": "1"
-    }
-  }
+        "right_laser_control.request_laser_status":{"node":"16", "channel":"CLU_RX.laser1_req_status", "rpdo": "1", "default": "0"},
+        "right_laser_control.laser_state":{"node":"16", "channel":"CLU_RX.laser1_set_state", "rpdo": "1", "default": "0"},
+        "right_laser_control.laser_class_rating":{"node":"16", "channel":"CLU_RX.laser1_set_power", "rpdo": "1", "default": "0"},
+        "left_laser_control.request_laser_status":{"node":"16", "channel":"CLU_RX.laser2_req_status", "rpdo": "2", "default": "0"},
+        "left_laser_control.laser_state":{"node":"16", "channel":"CLU_RX.laser2_set_state", "rpdo": "2", "default": "0"},
+        "left_laser_control.laser_class_rating":{"node":"16", "channel":"CLU_RX.laser2_set_power", "rpdo": "2", "default": "0"},
+
+        "pc_enable_state":{"node":"24", "channel":"ECU_RX.pc_enable", "rpdo": "1", "default": "0"}
+        }
 }
