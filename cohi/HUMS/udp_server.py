@@ -6,17 +6,18 @@ import logging
 import socket
 import time
 
+
 class UdpTransmitter:
-    def __init__(self, address, transmit_port = None):
+    def __init__(self, address, transmit_port=None):
         # SOCK_DGRAM is the socket type to use for UDP sockets
         self.remote = address[0]
         self.port = address[1]
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.transmit_port = transmit_port
-        
+
         if self.transmit_port:
-            self.socket.bind(("localhost", self.transmit_port))
+            self.socket.bind((socket.gethostname(), self.transmit_port))
 
         if "broadcast" in self.remote:
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
