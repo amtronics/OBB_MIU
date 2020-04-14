@@ -36,17 +36,3 @@ class UdpTransmitter:
     def __exit__(self, *args):
         self.server_close()
         logging.info("Shutting down UDP Transmitter")
-
-
-def create_protobuf_message(serialiser, property_dict):
-    descriptor = serialiser.DESCRIPTOR
-    msg = serialiser()
-
-    for (k, v) in property_dict.items():
-        field_type = descriptor.fields_by_name
-        if isinstance(v, dict):
-            pass
-        elif isinstance(v, dict):
-            pass
-
-    return msg
