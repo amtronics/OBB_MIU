@@ -31,6 +31,9 @@ from cohi.HUMS.protobuf_util import convert_dict_to_proto, create_miu_message
 
 
 def log_config(queue, level):
+    """
+    Initialise the logger
+    """
     h = logging.handlers.QueueHandler(queue)  # Just the one handler needed
     root = logging.getLogger()
     root.addHandler(h)
@@ -41,6 +44,9 @@ def log_config(queue, level):
 
 
 def process(queues, event, logLevel, paths):
+    """
+    Main process function.
+    """
     transmit_queue = queues["toHums"]
     receive_queue = queues["fromHums"]
     log_queue = queues["log"]
@@ -49,7 +55,7 @@ def process(queues, event, logLevel, paths):
 
     logger = log_config(log_queue, logLevel)
 
-    logger.info("Starting HUMS Process")
+    logger.info("Starting TrueTrak Comms Process")
 
     # Load configuration
     config = load_config(config_file_path)
@@ -59,14 +65,15 @@ def process(queues, event, logLevel, paths):
     serialiser = load_type(message_config.status_message_type)
     deserialiser = load_type(message_config.control_message_type)
 
-    logger.debug("Serialiser: %s", serialiser)
-    logger.debug("Deserialiser: %s", deserialiser)
+    logger.info("Serialiser: %s", serialiser)
+    logger.info("Deserialiser: %s", deserialiser)
 
     if not serialiser:
-        logger.fatal("Could not load serialiser. Check configuration")
+        logger.fatal("Could not load serialiser. Check configuration. Exiting")
         return
     if not deserialiser:
-        logger.fatal("Could not load deserialiser. Check configuration")
+        logger.fatal(
+            "Could not load deserialiser. Check configuration. Exiting")
         return
 
     with AsyncReceiver(("", int(config.local_port)), ProtobufRequestHandler, receive_queue, deserialiser) as receiver:
@@ -85,11 +92,11 @@ def process(queues, event, logLevel, paths):
         receiver_thread.daemon = True
         receiver_thread.start()
         logger.debug("UDP Receiver started listening on %d",
-                      config.local_port)
+                     config.local_port)
 
-        with UdpTransmitter(("<broadcast>", int(config.remote_port)), transmit_port=int(config.local_port)) as transmitter:
-            logger.debug("UDP Transmitter started from port %d to port %d",
-                          config.local_port, config.remote_port)
+        with UdpTransmitter(("<broadcast>", int(config.remote_port)), transmit_address=("", int(config.local_port))) as transmitter:
+            logger.debug("UDP Transmitter started on %s to %s",
+                         transmitter.transmit_address, (transmitter.remote, transmitter.port))
 
             # The main loop
             while event.is_set():  # Process until notified by external event
@@ -123,4 +130,4 @@ def process(queues, event, logLevel, paths):
 
         receiver.shutdown()
         receiver_thread.join()
-    logger.debug("HUMS comms processing complete")
+    logger.info("HUMS comms processing complete")
