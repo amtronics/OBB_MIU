@@ -8,16 +8,16 @@ import time
 
 
 class UdpTransmitter:
-    def __init__(self, address, transmit_port=None):
+    def __init__(self, address, transmit_address=None):
         # SOCK_DGRAM is the socket type to use for UDP sockets
         self.remote = address[0]
         self.port = address[1]
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.transmit_port = transmit_port
+        self.transmit_address = transmit_address
 
-        if self.transmit_port:
-            self.socket.bind((socket.gethostname(), self.transmit_port))
+        if self.transmit_address:
+            self.socket.bind(transmit_address)
 
         if "broadcast" in self.remote:
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
