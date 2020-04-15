@@ -8,20 +8,13 @@ import time
 
 
 class UdpTransmitter:
-    def __init__(self, address, transmit_address=None):
-        # SOCK_DGRAM is the socket type to use for UDP sockets
+    def __init__(self, address, sock):
         self.remote = address[0]
         self.port = address[1]
-        self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.transmit_address = transmit_address
-
-        if self.transmit_address:
-            self.socket.bind(transmit_address)
+        self.socket = sock
 
         if "broadcast" in self.remote:
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        self.socket.settimeout(0.2)
 
     def send(self, data):
         logging.debug("Sending: %s to %s:%s", data, self.remote, self.port)
@@ -36,3 +29,13 @@ class UdpTransmitter:
     def __exit__(self, *args):
         self.server_close()
         logging.info("Shutting down UDP Transmitter")
+
+    @classmethod
+    def from_address(cls, address, transmit_address):
+        # SOCK_DGRAM is the socket type to use for UDP sockets
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind(transmit_address)
+        sock.settimeout(0.2)
+
+        return cls(address, sock)

@@ -81,10 +81,10 @@ class ProtobufRequestHandler(ss.BaseRequestHandler):
 
         # Create the base message
         msg = miu.MiuMessage()
-        # Fill message from byte string
-        msg.ParseFromString(data)
 
         try:
+            # Fill message from byte string
+            msg.ParseFromString(data)
             if msg.message.Is(deserialiser_type.DESCRIPTOR):
                 obj = unpack_proto_any_object(msg.message, deserialiser_type)
                 if obj:

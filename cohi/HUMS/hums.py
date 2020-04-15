@@ -76,7 +76,7 @@ def process(queues, event, logLevel, paths):
             "Could not load deserialiser. Check configuration. Exiting")
         return
 
-    with AsyncReceiver(("", int(config.local_port)), ProtobufRequestHandler, receive_queue, deserialiser) as receiver:
+    with AsyncReceiver((config.local_host, int(config.local_port)), ProtobufRequestHandler, receive_queue, deserialiser) as receiver:
         def run_receiver():
             """
             Thread process function
@@ -84,22 +84,23 @@ def process(queues, event, logLevel, paths):
             try:
                 receiver.serve_forever()
             except:
-                pass
+                logging.fatal("Failed to serve receiver")
             logger.debug("UDP Receiver thread complete")
 
         receiver_thread = th.Thread(
             target=run_receiver, name="UdpReceiverThread")
         receiver_thread.daemon = True
         receiver_thread.start()
-        logger.debug("UDP Receiver started listening on %d",
-                     config.local_port)
+        logger.debug("UDP Receiver started listening on %s",
+                     receiver.socket.getsockname())
 
-        with UdpTransmitter(("<broadcast>", int(config.remote_port)), transmit_address=("", int(config.local_port))) as transmitter:
+        with UdpTransmitter(("<broadcast>", int(config.remote_port)), receiver.socket) as transmitter:
             logger.debug("UDP Transmitter started on %s to %s",
-                         transmitter.transmit_address, (transmitter.remote, transmitter.port))
+                         transmitter.socket.getsockname(), (transmitter.remote, transmitter.port))
 
             # The main loop
-            while event.is_set():  # Process until notified by external event
+            # Process until notified by external event or receiver is dead
+            while event.is_set() and receiver_thread.is_alive():
                 try:
                     # Get latest status message from transmit queue
                     status_msg = transmit_queue.get(True, 0.5)
