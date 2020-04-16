@@ -15,14 +15,15 @@ def load_config(file_path):
 
 class Config:
     """
-    Configuration class for TrueTrak comms
+    Nested configuration class for TrueTrak comms
     """
 
     def __init__(self, config_dict):
         """
+        Constructor
         """
         d = {}
-        for k,v in config_dict.items():
+        for k, v in config_dict.items():
             if isinstance(v, dict):
                 d[k] = Config(v)
             else:
@@ -35,6 +36,9 @@ class Config:
         Access an item by a string key
         """
         return getattr(self, key)
+
+    def __contains__(self, key):
+        return key in self.__dict__
 
     def __str__(self):
         return """TrueTrak Comms Config"""

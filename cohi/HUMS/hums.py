@@ -30,7 +30,7 @@ from cohi.HUMS.type_utilities import load_type
 from cohi.HUMS.protobuf_util import convert_dict_to_proto, create_miu_message
 
 
-def log_config(queue, level):
+def configure_root_logger(queue, level):
     """
     Initialise the logger
     """
@@ -47,26 +47,46 @@ def process(queues, event, logLevel, paths):
     """
     Main process function.
     """
-    transmit_queue = queues["toHums"]
-    receive_queue = queues["fromHums"]
-    log_queue = queues["log"]
+    HUMS_QUEUE = "toHums"
+    RECEIVE_QUEUE = "fromHums"
+    LOG_QUEUE = "log"
 
-    config_file_path = paths["config"]
+    try:
+        transmit_queue = queues[HUMS_QUEUE]
+    except KeyError:
+        logging.fatal("HUMS queue not present in queues argument")
+        return
 
-    logger = log_config(log_queue, logLevel)
+    try:
+        receive_queue = queues[RECEIVE_QUEUE]
+    except KeyError:
+        logging.fatal("Receiver queue not present in queues argument")
+        return
+
+    try:
+        log_queue = queues[LOG_QUEUE]
+    except KeyError:
+        logging.fatal("Log queue not present in queues argument")
+        return
+
+    try:
+        config_file_path = paths["config"]
+    except KeyError:
+        logging.fatal(
+            "File path of configuration was not provided in paths argument")
+        return
+
+    logger = configure_root_logger(log_queue, logLevel)
 
     logger.info("Starting TrueTrak Comms Process")
 
     # Load configuration
     config = load_config(config_file_path)
-    config = config["TrueTrakComms"]
+    config = config.TrueTrakComms
     message_config = config.messages
 
     serialiser = load_type(message_config.status_message_type)
     deserialiser = load_type(message_config.control_message_type)
-
-    logger.info("Serialiser: %s", serialiser)
-    logger.info("Deserialiser: %s", deserialiser)
 
     if not serialiser:
         logger.fatal("Could not load serialiser. Check configuration. Exiting")
@@ -76,20 +96,43 @@ def process(queues, event, logLevel, paths):
             "Could not load deserialiser. Check configuration. Exiting")
         return
 
-    with AsyncReceiver((config.local_host, int(config.local_port)), ProtobufRequestHandler, receive_queue, deserialiser) as receiver:
+    logger.info("Using protobuf serialiser: %s", serialiser)
+    logger.info("Using protobuf deserialiser: %s", deserialiser)
+
+    # Create async receiver
+    with AsyncReceiver(
+        # Bind to local host and port
+        (config.local_host, int(config.local_port)),
+        # Use the following as the handler class for each request
+        ProtobufRequestHandler,
+        # The queue on which to place received messages
+        receive_queue,
+        # Deserialiser to use for incoming messages
+        deserialiser
+    ) as receiver:
         def run_receiver():
             """
             Thread process function
             """
             try:
+                raise ImportError
                 receiver.serve_forever()
             except:
-                logging.fatal("Failed to serve receiver")
+                err = sys.exc_info()
+                if len(err) > 0:
+                    logging.fatal(
+                        "Receiver failed to start correctly.", exc_info=err)
+                else:
+                    logging.fatal("Receiver failed to start correctly.")
+                return
             logger.debug("UDP Receiver thread complete")
 
+        # Create the receiver thread.
         receiver_thread = th.Thread(
             target=run_receiver, name="UdpReceiverThread")
+        # Receiver thread is a daemon to prevent process hanging
         receiver_thread.daemon = True
+        # Start the receiver
         receiver_thread.start()
         logger.debug("UDP Receiver started listening on %s",
                      receiver.socket.getsockname())
