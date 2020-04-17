@@ -2,8 +2,9 @@
 import logging
 import multiprocessing as mp
 import os
-from sys import argv, exc_info
 import random as rd
+from sys import argv, exc_info
+import time
 
 from cohi.HUMS import hums
 from cohi.HUMS import protobuf_util as pbu
@@ -175,9 +176,10 @@ def run():
     logging.info("Starting main loop")
     msg_gen = generator()
     while True:
+        start = time.monotonic()
         try:
             item = output_queue.get(True, 1)
-            logging.info("Item: %s and type: %s", item, type(item))
+            logging.debug("Item: %s and type: %s", item, type(item))
         except KeyboardInterrupt:
             logging.info("Stopping due to Keyboard Interrupt")
             break
@@ -186,7 +188,6 @@ def run():
 
         try:
             transmit_msg = next(msg_gen)
-            print(transmit_msg)
             logging.debug("Transmitted: %s", transmit_msg)
             input_queue.put(transmit_msg, block=True, timeout=0.1)
         except KeyboardInterrupt:
@@ -198,6 +199,10 @@ def run():
                 logging.debug("Unexpected exception: %s", err[0])
             else:
                 logging.debug("Unexpected exception")
+        end = time.monotonic()
+        time.sleep(
+            max(0, 1-(end-start))
+        )
 
     sync_event.clear()
     queue_listener.stop()

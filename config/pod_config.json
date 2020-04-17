@@ -7,7 +7,7 @@
   "UpdateRate": 1.0,
   "VariableLaser0": "No",
 
-  "TrueTrakComms": {
+  "UdpComms": {
     "messages": {
       "module": "ch20",
       "control_message_type": "ch20.ch20_emru_control_pb2.Ch20EmruControl",
