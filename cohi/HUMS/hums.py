@@ -78,11 +78,11 @@ def process(queues, event, logLevel, paths):
 
     logger = configure_root_logger(log_queue, logLevel)
 
-    logger.info("Starting TrueTrak Comms Process")
+    logger.info("Starting UDP Comms Process")
 
     # Load configuration
     config = load_config(config_file_path)
-    config = config.TrueTrakComms
+    config = config.UdpComms
     message_config = config.messages
 
     serialiser = load_type(message_config.status_message_type)
@@ -115,7 +115,6 @@ def process(queues, event, logLevel, paths):
             Thread process function
             """
             try:
-                raise ImportError
                 receiver.serve_forever()
             except:
                 err = sys.exc_info()
@@ -174,4 +173,4 @@ def process(queues, event, logLevel, paths):
 
         receiver.shutdown()
         receiver_thread.join()
-    logger.info("HUMS comms processing complete")
+    logger.info("UDP Comms processing complete")

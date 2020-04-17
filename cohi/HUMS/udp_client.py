@@ -71,13 +71,12 @@ class ProtobufRequestHandler(ss.BaseRequestHandler):
         """
         queue = self.server.request_queue
         deserialiser_type = self.server.deserialiser_type
-        self.server._logger.info(deserialiser_type)
 
         data, socket = self.request
         ip, port = self.client_address
 
         self.server._logger.debug(
-            "Request on %s from (%s:%s)", socket, ip, port)
+            "Request on %s from (%s:%s) using deserialiser: %s", socket, ip, port, deserialiser_type)
 
         # Create the base message
         msg = miu.MiuMessage()
@@ -98,10 +97,10 @@ class ProtobufRequestHandler(ss.BaseRequestHandler):
                     if diff:
                         queue.put(diff, block=True, timeout=0.5)
             else:
-                self._logger.debug(
+                self._logger.info(
                     "Message [%s] is not of expected type %s", msg.message.type_url, deserialiser_type)
         except Full:
-            self.server._logger.debug("Failed to enqueue request. Queue full")
+            self.server._logger.warn("Failed to enqueue request. Queue full")
         except Exception:
             self.server._logger.error("Failed to unpack message as %s",
                                       deserialiser_type.DESCRIPTOR.name)

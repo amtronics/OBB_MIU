@@ -15,7 +15,7 @@ def load_config(file_path):
 
 class Config:
     """
-    Nested configuration class for TrueTrak comms
+    Nested configuration class for UDP comms
     """
 
     def __init__(self, config_dict):
@@ -41,7 +41,7 @@ class Config:
         return key in self.__dict__
 
     def __str__(self):
-        return """TrueTrak Comms Config"""
+        return """UDP Comms Config"""
 
     def __repr__(self):
         return self.__str__()
