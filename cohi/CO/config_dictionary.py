@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Apr 02 2020
+Last Modified: Wed Apr 15 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -200,6 +200,9 @@ class ConfigDictionary (object):
         elif module_type == "CameraLaserUnit":
             for i in range (1, 10):
                 node.tpdo[i].add_callback (self.tpdo_callback)
+
+        elif module_type == "EmergencyStopModule":
+            node.tpdo[1].add_callback (self.tpdo_callback)
 
         else:
             logging.warning (f'No TPDO callbacks are available for {module_type}')
