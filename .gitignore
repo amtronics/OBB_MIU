@@ -121,3 +121,5 @@ dmypy.json
 *.c
 *.h
 *.xdd
+
+python_src/

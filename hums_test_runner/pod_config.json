@@ -1,0 +1,12 @@
+{
+  "UdpComms": {
+    "messages": {
+      "module": "ch20",
+      "control_message_type": "ch20.ch20_ugms_control_pb2.Ch20UgmsControl",
+      "status_message_type": "ch20.ch20_ugms_status_pb2.Ch20UgmsStatus"
+    },
+    "remote_port": 4000,
+    "local_host": "192.168.1.5",
+    "local_port": 5000
+  }
+}
