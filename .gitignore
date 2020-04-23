@@ -123,3 +123,4 @@ dmypy.json
 *.xdd
 
 python_src/
+configuration/*.*

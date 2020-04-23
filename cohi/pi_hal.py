@@ -18,6 +18,11 @@ import time, platform
 
 
 class HAL (object):
+    '''
+    This class uses sysfs to access GPIOs, LEDs, ADCs and other 
+    Hardware peripherals on the host platform (RPi)
+    ** This is not applicable for windows **
+    '''
     #system specific packages
     _plat = platform.system()
 
@@ -60,6 +65,9 @@ class HAL (object):
 
 
 class CurrentSense (HAL):
+    '''
+    This class access ADC under iio in sysfs
+    '''
     def __init__(self, mapping):
         self._base_path = "/sys/bus/iio/devices"
         name = 'iio:device0'
@@ -88,6 +96,9 @@ class CurrentSense (HAL):
 
 
 class TempHumiditySensor (HAL):
+    '''
+    This class is used to access Temperature and humidty sensor under sysfs
+    '''
     def __init__(self, mapping):
         self._base_path = "/sys/class/hwmon"
         name = 'hwmon0'
@@ -122,6 +133,9 @@ class TempHumiditySensor (HAL):
 
 
 class LED (HAL):
+    '''
+    Class to access LEDs under sysfs
+    '''
     @property
     def on(self):
         return self._on
@@ -146,6 +160,10 @@ class LED (HAL):
 
 
 class GPIO (HAL):
+    '''
+    Class to access GPIOs under sysfs 
+    Note: Sysfs GPIO support is deprecated and this might need to be redone in future
+    '''
     @property
     def on(self):
         return self._on
