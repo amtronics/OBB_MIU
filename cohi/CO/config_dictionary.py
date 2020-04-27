@@ -84,7 +84,7 @@ class ConfigDictionary (object):
          
     def config_checker (self):
 
-        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling', 'FromHums', 'MainInterfaceUnit']
+        keywords = ['UpdateRate', 'EDSPaths', 'Scaling', 'FromHums', 'MainInterfaceUnit']
         for k in keywords:
             if k not in self.__configjson:
                 raise (InvalidConfigError(f"{k} not present"))

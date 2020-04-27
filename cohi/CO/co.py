@@ -130,8 +130,10 @@ def process(queues, event, logLevel, paths):
                     hums_message.add_fields (param, value)
 
                 #add current 
-                param, value = current_sensor.get ()
-                hums_message.add_fields (param, value)
+                current = temp_sensor.get ()
+                for param, value in current:
+                    hums_message.add_fields (param, value)
+
 
                 # Get status message
                 msg = hums_message.get_message ()

@@ -23,9 +23,6 @@ class HAL (object):
     Hardware peripherals on the host platform (RPi)
     ** This is not applicable for windows **
     '''
-    #system specific packages
-    _plat = platform.system()
-
     @property
     def sysfs_path(self):
         return self._sysfs_path
@@ -33,7 +30,9 @@ class HAL (object):
     def __init__(self, sysfs_path):
         self._sysfs_path = sysfs_path
         self._on = False
-        
+        #system specific packages
+        self._plat = platform.system()
+
     def _get_parameters (self, param):
         _result = None
         if self._plat == 'Linux':
@@ -77,18 +76,19 @@ class CurrentSense (HAL):
         #logging.info (mapping)
 
     def get (self):
-
+        readings = []
         try:
             #drop the \n
             current_raw   = int (self._get_parameters('in_voltage_raw')[:-1])
-            
-            readings =  (
-                self._mapping ['current']['name'], 
-                current_raw * self._mapping ['current']['scale']
+
+            readings.append (
+                (self._mapping ['current']['name'], 
+                current_raw * self._mapping ['current']['scale'])
             )
 
         except Exception as k:
-            logging.exception (k)
+            if self._plat == 'Linux':
+                logging.exception (k)
             
         return readings
 
@@ -108,13 +108,12 @@ class TempHumiditySensor (HAL):
         #logging.info (mapping)
 
     def get (self):
-
+        readings = []
         try:
             #drop the \n
             temp_raw    = int (self._get_parameters('temp1_input')[:-1])
             hum_raw     = int (self._get_parameters('humidity1_input')[:-1])
 
-            readings = []
             readings.append (
                 ( self._mapping ['temperature']['name'], 
                 temp_raw * self._mapping ['temperature']['scale'])
@@ -126,7 +125,8 @@ class TempHumiditySensor (HAL):
             )
 
         except Exception as k:
-            logging.exception (k)
+            if self._plat == 'Linux':
+                logging.exception (k)
             
         return readings
 

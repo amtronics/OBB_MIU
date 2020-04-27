@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 import platform
 
 # build dependency list:
-install_depends = ['canopen']     # cross-platform packages
+install_depends = ['canopen', 'miu-messages']     # cross-platform packages
 
 
 setup(
