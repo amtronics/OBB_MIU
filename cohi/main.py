@@ -34,7 +34,7 @@ from email import message_from_string
 def parseArgs():
     '''Sets up argument parser for command line arguments and generates help text for -h/--help args'''
     # configure parser
-    parser = argparse.ArgumentParser(description='Application Title Here')
+    parser = argparse.ArgumentParser(description='CANopen HUMS Interface Application')
     parser.add_argument('--logging', choices=['debug', 'info', 'warning',
                                               'error', 'critical'], default='info', help='sets the logging level')
     parser.add_argument('config', metavar='pod_config_path',

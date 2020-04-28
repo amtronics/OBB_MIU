@@ -158,6 +158,9 @@ class LED (HAL):
             self.set_on = lambda: self._update_parameters('invert', '1'); self._on = True
             self.set_off = lambda: self._update_parameters('invert', '0'); self._on = False
 
+        if mode == 'gpio':
+            self.set_gpio = lambda pin_number: self._update_parameters('gpio', pin_number)
+
 
 class GPIO (HAL):
     '''
