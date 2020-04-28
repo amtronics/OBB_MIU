@@ -174,7 +174,7 @@ class ConfigDictionary (object):
                     continue
                 try:
                     scaling = self.scaling [co_name]['scale']
-                except: #no scaling is in config
+                except Exception: #no scaling is in config
                     scaling = 1
             
                 #results [hums_name] = message [co_name].raw * scaling
@@ -202,7 +202,9 @@ class ConfigDictionary (object):
                 node.tpdo[i].add_callback (self.tpdo_callback)
 
         elif module_type == "EmergencyStopModule":
-            node.tpdo[1].add_callback (self.tpdo_callback)
+            for i in range (1, 3):
+                node.tpdo[i].add_callback (self.tpdo_callback)
+            
 
         else:
             logging.warning (f'No TPDO callbacks are available for {module_type}')
