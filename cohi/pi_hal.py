@@ -13,8 +13,10 @@ Date      	By	Comments
 ----------	---	----------------------------------------------------------
 '''
 # -*- coding:utf-8 -*-
-import logging, os
-import time, platform
+import logging
+import os
+import time
+import platform
 
 
 class HAL (object):
@@ -30,23 +32,22 @@ class HAL (object):
     def __init__(self, sysfs_path):
         self._sysfs_path = sysfs_path
         self._on = False
-        #system specific packages
+        # system specific packages
         self._plat = platform.system()
 
-    def _get_parameters (self, param):
+    def _get_parameters(self, param):
         _result = None
         if self._plat == 'Linux':
             try:
                 param_path = os.path.join(self._sysfs_path, param)
                 with open(param_path, 'r') as f:
-                    _result = f.readline ()
+                    _result = f.readline()
             except:
-                logging.error ('Unable to get parameter {} '.format(param_path))
-
+                logging.error('Unable to get parameter {} '.format(param_path))
 
         return _result
 
-    def _update_parameters (self, param, value):
+    def _update_parameters(self, param, value):
         if self._plat == 'Windows':
             return True
 
@@ -55,81 +56,81 @@ class HAL (object):
             with open(param_path, 'w') as f:
                 f.write('{}\n'.format(value))
         except:
-            logging.error ('Unable to update parameter {} with value {}'.format(param_path, value))
+            logging.error(
+                'Unable to update parameter {} with value {}'.format(param_path, value))
             return False
         else:
-            logging.debug ('updated parameter {} with value {}'.format(param_path, value))
+            logging.debug(
+                'updated parameter {} with value {}'.format(param_path, value))
             return True
-
 
 
 class CurrentSense (HAL):
     '''
     This class access ADC under iio in sysfs
     '''
+
     def __init__(self, mapping):
         self._base_path = "/sys/bus/iio/devices"
         name = 'iio:device0'
         full_path = os.path.join(self._base_path, name)
-        super().__init__ (full_path)
+        super().__init__(full_path)
         self._mapping = mapping
         #logging.info (mapping)
 
-    def get (self):
+    def get(self):
         readings = []
         try:
-            #drop the \n
-            current_raw   = int (self._get_parameters('in_voltage_raw')[:-1])
+            # drop the \n
+            current_raw = int(self._get_parameters('in_voltage_raw')[:-1])
 
-            readings.append (
-                (self._mapping ['current']['name'], 
-                current_raw * self._mapping ['current']['scale'])
+            readings.append(
+                (self._mapping['current']['name'],
+                 current_raw * self._mapping['current']['scale'])
             )
 
         except Exception as k:
             if self._plat == 'Linux':
-                logging.exception (k)
-            
+                logging.exception(k)
+
         return readings
-
-
 
 
 class TempHumiditySensor (HAL):
     '''
     This class is used to access Temperature and humidty sensor under sysfs
     '''
+
     def __init__(self, mapping):
         self._base_path = "/sys/class/hwmon"
         name = 'hwmon0'
         full_path = os.path.join(self._base_path, name)
-        super().__init__ (full_path)
+        super().__init__(full_path)
         self._mapping = mapping
         #logging.info (mapping)
 
-    def get (self):
+    def get(self):
         readings = []
         try:
-            #drop the \n
-            temp_raw    = int (self._get_parameters('temp1_input')[:-1])
-            hum_raw     = int (self._get_parameters('humidity1_input')[:-1])
+            # drop the \n
+            temp_raw = int(self._get_parameters('temp1_input')[:-1])
+            hum_raw = int(self._get_parameters('humidity1_input')[:-1])
 
-            readings.append (
-                ( self._mapping ['temperature']['name'], 
-                temp_raw * self._mapping ['temperature']['scale'])
+            readings.append(
+                (self._mapping['temperature']['name'],
+                 temp_raw * self._mapping['temperature']['scale'])
             )
 
-            readings.append (
-                (self._mapping ['humidity']['name'], 
-                hum_raw * self._mapping ['humidity']['scale'])
+            readings.append(
+                (self._mapping['humidity']['name'],
+                 hum_raw * self._mapping['humidity']['scale'])
             )
 
         except Exception as k:
             if self._plat == 'Linux':
-                logging.exception (k)
-            
-        return readings
+                logging.exception(k)
 
+        return readings
 
 
 class LED (HAL):
@@ -146,20 +147,23 @@ class LED (HAL):
 
     def __init__(self, name, mode='oneshot'):
         full_path = os.path.join("/sys/class/leds", name)
-        super().__init__ (full_path)
+        super().__init__(full_path)
         self._mode = mode
 
         # switch the LED into the requested mode
-        self._update_parameters ('trigger', self._mode)
+        self._update_parameters('trigger', self._mode)
 
         # set up the methods to handle the mode we're using
         if mode == 'oneshot':
             self.flash = lambda: self._update_parameters('shot', '1')
-            self.set_on = lambda: self._update_parameters('invert', '1'); self._on = True
-            self.set_off = lambda: self._update_parameters('invert', '0'); self._on = False
+            self.set_on = lambda: self._update_parameters('invert', '1')
+            self._on = True
+            self.set_off = lambda: self._update_parameters('invert', '0')
+            self._on = False
 
         if mode == 'gpio':
-            self.set_gpio = lambda pin_number: self._update_parameters('gpio', pin_number)
+            self.set_gpio = lambda pin_number: self._update_parameters(
+                'gpio', pin_number)
 
 
 class GPIO (HAL):
@@ -170,25 +174,27 @@ class GPIO (HAL):
     @property
     def on(self):
         return self._on
-        
+
     def __init__(self, name):
         self._base_path = "/sys/class/gpio"
-        self._base_gpio = HAL (self._base_path)
-        self._base_gpio._update_parameters ('export', str(name))
+        self._base_gpio = HAL(self._base_path)
+        self._base_gpio._update_parameters('export', str(name))
 
-        full_path = os.path.join(self._base_path, "gpio"+ str(name))
-        super().__init__ (full_path)
+        full_path = os.path.join(self._base_path, "gpio" + str(name))
+        super().__init__(full_path)
 
         # export the GPIO
-        self._update_parameters ( 'direction', 'out')
+        self._update_parameters('direction', 'out')
 
-        #make the functions
-        self.set_on     = lambda: self._update_parameters('value', '1'); self._on = True
-        self.set_off    = lambda: self._update_parameters('value', '0'); self._on = False
-        self.close      = lambda: self._base_gpio._update_parameters ('unexport', str(name)) #sets it as input
-    
-    def restart (self):
-        self.set_off ()
+        # make the functions
+        self.set_on = lambda: self._update_parameters('value', '1')
+        self._on = True
+        self.set_off = lambda: self._update_parameters('value', '0')
+        self._on = False
+        self.close = lambda: self._base_gpio._update_parameters(
+            'unexport', str(name))  # sets it as input
+
+    def restart(self):
+        self.set_off()
         time.sleep(0.1)
-        self.set_on ()
-
+        self.set_on()

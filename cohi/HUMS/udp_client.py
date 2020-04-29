@@ -3,7 +3,7 @@ import socketserver as ss
 from threading import Lock
 from multiprocessing.queues import Full
 
-from cohi.HUMS.protobuf_util import unpack_proto_any_object, compare_dicts, convert_proto_to_dict
+from cohi.HUMS.protobuf_util import unpack_proto_any_object, convert_proto_to_dict
 
 import miu_message_pb2 as miu
 
@@ -22,8 +22,6 @@ class Receiver(ss.UDPServer):
         self.timeout = 5  # Receive timeout
         self.request_queue = request_queue  # Queue
         self.deserialiser_type = deserialiser_type
-        self._latest_status = None
-        self._status_lock = Lock()
 
         if logger:
             self._logger = logger
@@ -31,16 +29,6 @@ class Receiver(ss.UDPServer):
             self._logger = logging.getLogger()
         super(Receiver, self).__init__(
             address, request_handler, bind_and_activate)
-
-    @property
-    def latest_status(self):
-        with self._status_lock:
-            return self._latest_status
-
-    @latest_status.setter
-    def latest_status(self, value):
-        with self._status_lock:
-            self._latest_status = value
 
     def handle_timeout(self):
         self._logger.info("Receiver timed out")
@@ -89,13 +77,8 @@ class ProtobufRequestHandler(ss.BaseRequestHandler):
                 if obj:
                     # Convert message to dict
                     control_dict = convert_proto_to_dict(obj)
-
-                    # Compare deserialised message dict with latest status_message
-                    status_dict = self.server.latest_status
-                    diff = compare_dicts(status_dict, control_dict)
-
-                    if diff:
-                        queue.put(diff, block=True, timeout=0.5)
+                    # Put the message into the queue regardless and handle it in the next step
+                    queue.put(control_dict, block=True, timeout=0.5)
             else:
                 self._logger.info(
                     "Message [%s] is not of expected type %s", msg.message.type_url, deserialiser_type)

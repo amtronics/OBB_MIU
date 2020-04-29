@@ -179,12 +179,15 @@ def run():
         start = time.monotonic()
         try:
             item = output_queue.get(True, 1)
+            input_queue.put(item, block=True, timeout=0.1)
             logging.debug("Item: %s and type: %s", item, type(item))
         except KeyboardInterrupt:
             logging.info("Stopping due to Keyboard Interrupt")
             break
         except:
             pass
+
+        continue
 
         try:
             transmit_msg = next(msg_gen)
