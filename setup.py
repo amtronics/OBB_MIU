@@ -2,15 +2,15 @@ from setuptools import setup, find_packages
 import platform
 
 # build dependency list:
-install_depends = ['canopen']     # cross-platform packages
+install_depends = ['canopen', 'miu-messages']     # cross-platform packages
 
 
 setup(
     name= 'COHI',
 	url='www.balfourbeatty.com',
-    version='0.9.0',
+    version='1.0.0',
     description='CANopen/Hums Interface for MIU ',
-    author= "Amin Gholamzadeh",
+    author= "Amin Gholamzadeh, Alex Creswell",
     author_email= "amin.gholamzadeh@balfourbeatty.com",
 	platforms=["any"],
     classifiers=[

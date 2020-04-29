@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2020 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Apr 02 2020
+Last Modified: Wed Apr 15 2020
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Friday, February 14th 2020, 10:11:39 am
@@ -84,7 +84,7 @@ class ConfigDictionary (object):
          
     def config_checker (self):
 
-        keywords = ['Name', 'UpdateRate', 'EDSPaths', 'Scaling', 'FromHums', 'MainInterfaceUnit']
+        keywords = ['UpdateRate', 'EDSPaths', 'Scaling', 'FromHums', 'MainInterfaceUnit']
         for k in keywords:
             if k not in self.__configjson:
                 raise (InvalidConfigError(f"{k} not present"))
@@ -174,7 +174,7 @@ class ConfigDictionary (object):
                     continue
                 try:
                     scaling = self.scaling [co_name]['scale']
-                except: #no scaling is in config
+                except Exception: #no scaling is in config
                     scaling = 1
             
                 #results [hums_name] = message [co_name].raw * scaling
@@ -200,6 +200,11 @@ class ConfigDictionary (object):
         elif module_type == "CameraLaserUnit":
             for i in range (1, 10):
                 node.tpdo[i].add_callback (self.tpdo_callback)
+
+        elif module_type == "EmergencyStopModule":
+            for i in range (1, 3):
+                node.tpdo[i].add_callback (self.tpdo_callback)
+            
 
         else:
             logging.warning (f'No TPDO callbacks are available for {module_type}')

@@ -20,7 +20,7 @@ import time, queue, os, sys
 
 from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage
 from cohi.CO.nmt_manager import NMTManager
-from cohi.pi_hal import GPIO, TempHumiditySensor, CurrentSense
+from cohi.pi_hal import GPIO, TempHumiditySensor, CurrentSense, LED
 from cohi.CO.command_handler import CommandHandler
 
 def log_config(queue, level):
@@ -29,6 +29,7 @@ def log_config(queue, level):
     root.setLevel(level)
     root.addHandler(h)
     logging.getLogger ("canopen").setLevel (logging.WARNING)
+    logging.getLogger("can").setLevel(logging.WARNING)
 
 
 def process(queues, event, logLevel, paths):
@@ -44,9 +45,18 @@ def process(queues, event, logLevel, paths):
     log_config(log_queue, logLevel)
     logging.info ("Starting CANopen Process")
 
-    ####### Bus CONTROL ##########
+    # create dictionary and message objects
+    hums_message    =   HUMSMessage ()
+    co_big_object   =   ConfigDictionary(config_path, hums_message)
+
+    ####### GPIOs ##########
+    can_pwr_led = LED ('led4', mode='gpio')
+    can_pwr_led.set_gpio ('6')  #this LED will mimick status of the bus_pwr GPIO
     bus_pwr = GPIO ('6')
+    temp_sensor     =   TempHumiditySensor (co_big_object.miu)
+    current_sensor  =   CurrentSense (co_big_object.miu)
     bus_pwr.set_on()
+
 
     co_network = canopen.Network()
 
@@ -62,10 +72,8 @@ def process(queues, event, logLevel, paths):
         logging.warning (k)
         return (1)
 
-    hums_message    =   HUMSMessage ()
-    co_big_object   =   ConfigDictionary(config_path, hums_message)
-    temp_sensor     =   TempHumiditySensor (co_big_object.miu)
-    current_sensor  =   CurrentSense (co_big_object.miu)
+
+
     command_handler =   CommandHandler (co_network, co_big_object.rpdo_map)    
     nmt_manager     =   NMTManager (co_network)
     
@@ -130,8 +138,10 @@ def process(queues, event, logLevel, paths):
                     hums_message.add_fields (param, value)
 
                 #add current 
-                param, value = current_sensor.get ()
-                hums_message.add_fields (param, value)
+                current = current_sensor.get ()
+                for param, value in current:
+                    hums_message.add_fields (param, value)
+
 
                 # Get status message
                 msg = hums_message.get_message ()

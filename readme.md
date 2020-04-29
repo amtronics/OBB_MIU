@@ -1,38 +1,9 @@
-Some Title
+CANopen-HUMS Interface Software
 ======================================
-This document describes the ...
 
+This document describes the the COHI package, to be used on True Trak Development systems enabling the communication between HUMS and CANopen network.
 
-* a
-* b
-* c
-
-Contents
---------
-
-* Installation_
-* `Known limitations`_
-* `Usage and API`_
-* `Reporting bugs`_
-* `More information`_
-
-Installation
-------------
-
-Install the SDIST using pip on system Python. Alternatively for testing, install it as editable on the virtualenv using
-
-::
-
-    pip install -e {virtualenv directory}
-
-Known limitations
------------------
-
-Needs to be populated with the list of limitations
-* a
-* b
-* c
-
+NB: The usage of HUMS is a slight red-herring. HUMS in this package refferes to the part of the software that interfaces with HUMS and not HUMS itself.
 
 Usage and API
 -------------

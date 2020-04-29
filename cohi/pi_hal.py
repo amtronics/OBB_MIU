@@ -18,9 +18,11 @@ import time, platform
 
 
 class HAL (object):
-    #system specific packages
-    _plat = platform.system()
-
+    '''
+    This class uses sysfs to access GPIOs, LEDs, ADCs and other 
+    Hardware peripherals on the host platform (RPi)
+    ** This is not applicable for windows **
+    '''
     @property
     def sysfs_path(self):
         return self._sysfs_path
@@ -28,7 +30,9 @@ class HAL (object):
     def __init__(self, sysfs_path):
         self._sysfs_path = sysfs_path
         self._on = False
-        
+        #system specific packages
+        self._plat = platform.system()
+
     def _get_parameters (self, param):
         _result = None
         if self._plat == 'Linux':
@@ -60,6 +64,9 @@ class HAL (object):
 
 
 class CurrentSense (HAL):
+    '''
+    This class access ADC under iio in sysfs
+    '''
     def __init__(self, mapping):
         self._base_path = "/sys/bus/iio/devices"
         name = 'iio:device0'
@@ -69,18 +76,19 @@ class CurrentSense (HAL):
         #logging.info (mapping)
 
     def get (self):
-
+        readings = []
         try:
             #drop the \n
             current_raw   = int (self._get_parameters('in_voltage_raw')[:-1])
-            
-            readings =  (
-                self._mapping ['current']['name'], 
-                current_raw * self._mapping ['current']['scale']
+
+            readings.append (
+                (self._mapping ['current']['name'], 
+                current_raw * self._mapping ['current']['scale'])
             )
 
         except Exception as k:
-            logging.exception (k)
+            if self._plat == 'Linux':
+                logging.exception (k)
             
         return readings
 
@@ -88,6 +96,9 @@ class CurrentSense (HAL):
 
 
 class TempHumiditySensor (HAL):
+    '''
+    This class is used to access Temperature and humidty sensor under sysfs
+    '''
     def __init__(self, mapping):
         self._base_path = "/sys/class/hwmon"
         name = 'hwmon0'
@@ -97,13 +108,12 @@ class TempHumiditySensor (HAL):
         #logging.info (mapping)
 
     def get (self):
-
+        readings = []
         try:
             #drop the \n
             temp_raw    = int (self._get_parameters('temp1_input')[:-1])
             hum_raw     = int (self._get_parameters('humidity1_input')[:-1])
 
-            readings = []
             readings.append (
                 ( self._mapping ['temperature']['name'], 
                 temp_raw * self._mapping ['temperature']['scale'])
@@ -115,13 +125,17 @@ class TempHumiditySensor (HAL):
             )
 
         except Exception as k:
-            logging.exception (k)
+            if self._plat == 'Linux':
+                logging.exception (k)
             
         return readings
 
 
 
 class LED (HAL):
+    '''
+    Class to access LEDs under sysfs
+    '''
     @property
     def on(self):
         return self._on
@@ -144,8 +158,15 @@ class LED (HAL):
             self.set_on = lambda: self._update_parameters('invert', '1'); self._on = True
             self.set_off = lambda: self._update_parameters('invert', '0'); self._on = False
 
+        if mode == 'gpio':
+            self.set_gpio = lambda pin_number: self._update_parameters('gpio', pin_number)
+
 
 class GPIO (HAL):
+    '''
+    Class to access GPIOs under sysfs 
+    Note: Sysfs GPIO support is deprecated and this might need to be redone in future
+    '''
     @property
     def on(self):
         return self._on
