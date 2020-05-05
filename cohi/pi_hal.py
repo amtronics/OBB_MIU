@@ -156,10 +156,8 @@ class LED (HAL):
         # set up the methods to handle the mode we're using
         if mode == 'oneshot':
             self.flash = lambda: self._update_parameters('shot', '1')
-            self.set_on = lambda: self._update_parameters('invert', '1')
-            self._on = True
-            self.set_off = lambda: self._update_parameters('invert', '0')
-            self._on = False
+            self.set_on = lambda: self._update_parameters('invert', '1'); self._on = True
+            self.set_off = lambda: self._update_parameters('invert', '0'); self._on = False
 
         if mode == 'gpio':
             self.set_gpio = lambda pin_number: self._update_parameters(
