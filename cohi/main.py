@@ -20,11 +20,14 @@ import logging
 import os
 import logging.handlers
 import multiprocessing as mp
-import queue
-import time
-import sys
+import queue, time, sys
 import platform
-import signal
+
+try:
+    import signal
+except ImportError:
+    pass
+
 import cohi.CO as canIf
 import cohi.HUMS as pcIf
 import pkg_resources
@@ -64,11 +67,20 @@ class processManager (object):
     _plat = platform.system()
 
     def __init__(self, logLevel, logQ):
+        self.sigterm_received = False
         self.log_level = logLevel
         self.log_q = logQ
         self.processs_list = []
         self.toHums_q = mp.Queue()
         self.fromHums_q = mp.Queue()
+
+        if self._plat == 'Linux':
+            signal.signal (signal.SIGINT, self._stop_service)
+            signal.signal (signal.SIGTERM, self._stop_service)
+        
+    def _stop_service (self, sigNum, frame):
+        self.sigterm_received = True
+
 
     def configure_logger(self):
         # update logging configuration:
@@ -178,7 +190,7 @@ def main():
         pm.dispatch_processes(**kwargs)
         pm.start_processes()
 
-        while True:
+        while not pm.sigterm_received:
             alive_process_count = pm.processes_alive()
 
             if alive_process_count == processManager.CRUCIAL_PROCESS_COUNT:
@@ -188,22 +200,19 @@ def main():
                 # stop everything gracefully
                 logging.warning(
                     "One or more processes have died, restarting...")
-                pm.terminate_program()
-                break
-
-            # else:
-            #    raise Exception (f"Invalid number of alive processes [{alive_process_count}]")
+        
+        logging.info ("Process shutdown is requested...")
 
     except KeyboardInterrupt:
-        logging.warning("Terminating all processes, might lose data!")
-        pm.terminate_program()
-        sys.exit(1)
+        logging.warning("Terminating all processes, Keyboard Interrupt received!")
 
     except Exception as k:
         logging.exception(k)
-        logging.info("Unknown Exception, Reloading Main Function")
 
-    #main ()
+    finally:
+        pm.terminate_program()
+        sys.exit(0)
+    
     return
 
 

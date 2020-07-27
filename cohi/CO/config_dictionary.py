@@ -30,18 +30,19 @@ def rgetattr(obj, attr, *args):
 
 class HUMSMessage (object):
     def __init__ (self):
-        self.__dict__       = {}
-        self.left_laser     = Laser ()
-        self.right_laser    = Laser ()
-        self.errors         = {}
+        self.__dict__           = {}
+        self.left_laser_status  = DictObj ()
+        self.right_laser_status = DictObj ()
+        self.miu_state          = DictObj ()
+        self.miu_errors         = {}
 
     def get_message (self):
-        if not self.right_laser.dictionary :
-            del self.right_laser
-        if not self.left_laser.dictionary :
-            del self.left_laser
-        if not self.errors :
-            del self.errors
+        if not self.right_laser_status.dictionary :
+            del self.right_laser_status
+        if not self.left_laser_status.dictionary :
+            del self.left_laser_status
+        if not self.miu_errors :
+            del self.miu_errors
 
         self.timestamp = time.strftime ("%d/%m/%Y %H:%M:%S")
         return (self.__dict__.copy())
@@ -52,7 +53,8 @@ class HUMSMessage (object):
     def add_fields(self, param, value):
         self.__dict__ [param] = value
 
-class Laser (object):
+
+class DictObj (object):
     def __init__ (self):
         self.__dict__ = {}
 
@@ -154,7 +156,7 @@ class ConfigDictionary (object):
     def channel_mapper (self, mapping, message):
         ''''
         Very convoluted function that converts from default channel names to pod specific names
-        it also does scaling
+        it also handles scaling
         '''
 
         for ch in message:

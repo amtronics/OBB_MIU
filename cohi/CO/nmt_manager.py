@@ -168,7 +168,10 @@ class NMTManager (object):
                     #remedial actions
                     if self.past_hb [node_id].fix != RemedialActions.IGNORE:    
 
-                        self._error_report.update ({node_id: ReportCodes.SLAVE_NON_OPERATIONAL.value})
+                        self._error_report.update ({
+                            'component': node_id, 
+                            'message': ReportCodes.SLAVE_NON_OPERATIONAL.value
+                            })
 
                         if self.past_hb [node_id].fix == RemedialActions.SET_OPERATIONAL:
                             #set operational
@@ -188,7 +191,11 @@ class NMTManager (object):
                     time.time () > current_timestamp + self.HB_TIMEOUT_PERIOD):
                     
                     if self.past_hb [node_id].fix != RemedialActions.IGNORE:
-                        self._error_report.update ({node_id: ReportCodes.SLAVE_ABSENT.value})
+                        self._error_report.update ({
+                            'component': node_id, 
+                            'message': ReportCodes.SLAVE_ABSENT.value
+                            })
+
                         self.past_hb [node_id].fix = RemedialActions.IGNORE
                         self._restart_required  = True
                     
@@ -224,7 +231,10 @@ class NMTManager (object):
                 self.network.sync.start (self.CO_SYNC_INTERVAL) 
 
         if self._restart_required  == True:
-            self._error_report.update ({'bus': ReportCodes.BUS_RESTART.value})
+            self._error_report.update ({
+                'component': 'bus', 
+                'message': ReportCodes.BUS_RESTART.value
+                })
         
         return (self._error_report.copy())
 

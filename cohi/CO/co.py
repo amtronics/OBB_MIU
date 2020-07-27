@@ -18,7 +18,7 @@ import logging, os, logging.handlers
 import canopen, platform
 import time, queue, os, sys
 
-from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage
+from cohi.CO.config_dictionary import ConfigDictionary, HUMSMessage, rsetattr
 from cohi.CO.nmt_manager import NMTManager
 from cohi.pi_hal import GPIO, TempHumiditySensor, CurrentSense, LED
 from cohi.CO.command_handler import CommandHandler
@@ -130,17 +130,17 @@ def process(queues, event, logLevel, paths):
                     bus_pwr.restart ()
 
                 #Update hums Message with error message
-                hums_message.errors = errors
+                rsetattr (hums_message, 'miu_errors', errors)
 
                 #add temp/humidity 
                 temp_hum = temp_sensor.get ()
                 for param, value in temp_hum:
-                    hums_message.add_fields (param, value)
+                    rsetattr (hums_message, param, value)
 
                 #add current 
                 current = current_sensor.get ()
                 for param, value in current:
-                    hums_message.add_fields (param, value)
+                    rsetattr (hums_message, param, value)
 
 
                 # Get status message

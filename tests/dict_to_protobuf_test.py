@@ -166,3 +166,83 @@ def test_dict_to_protobuf_ugms_control():
     proto_obj = pb.convert_dict_to_proto(properties, msg_type)
 
     assert expected_msg == proto_obj
+
+
+@pytest.mark.repeat(20)
+
+def test_dict_to_protobuf_ugms_status():
+    msg_type = Ch20UgmsStatus
+
+    expected_msg = msg_type()
+
+    properties = {
+        "ecu_power_state": True,
+        "daq_power_state": random.choice([True, False]),
+        "clu_camera_supply_state": random.choice([True, False]),
+        "clu_laser_supply_state": random.choice([True, False]),
+        "left_camera_heater_power_state": random.choice([True, False]),
+        "left_glass_heater_power_state": random.choice([True, False]),
+        "left_enclosure_heater_power_state": random.choice([True, False]),
+        "right_enclosure_heater_power_state": random.choice([True, False]),
+        "right_glass_heater_power_state": random.choice([True, False]),
+        "right_camera_heater_power_state": random.choice([True, False]),
+        "pc_enable_state": random.choice([True, False]),
+        "tacho_1_a_frequency": random.randint(1, 100),
+        "tacho_1_b_frequency": random.randint(1, 100),
+        "tacho_out_frequency": random.randint(1, 100),
+    }
+
+    for k, v in properties.items():
+        attr = getattr(expected_msg, k)
+        attr.value = v
+
+    left = {
+        "voltage": random.randint(1, 3),
+        "duty_cycle": random.randint(1, 3),
+    }
+
+    right = {
+        "voltage": random.randint(1, 3),
+        "duty_cycle": random.randint(1, 3),
+    }
+
+    miu = {
+        "temperature": random.randint(1, 30),
+        "humidity":random.randint(1, 100),
+        "can_current":random.randint(1, 10),
+    }
+
+    properties["left_laser_status"] = left
+    properties["right_laser_status"] = right
+    properties["miu_state"] = miu
+
+    left_laser = expected_msg.left_laser_status
+    left_laser.voltage.value = left["voltage"]
+    left_laser.duty_cycle.value = left["duty_cycle"]
+
+    right_laser = expected_msg.right_laser_status
+    right_laser.voltage.value = right["voltage"]
+    right_laser.duty_cycle.value = right["duty_cycle"]
+
+    miu_state = expected_msg.miu_state 
+    miu_state.temperature.value = miu ["temperature"]
+    miu_state.humidity.value = miu ["humidity"]
+    miu_state.can_current.value = miu ["can_current"]
+    
+
+    proto_obj = pb.convert_dict_to_proto(properties, msg_type)
+
+    assert expected_msg == proto_obj
+
+
+
+
+
+
+
+
+
+
+
+
+
