@@ -153,14 +153,23 @@ class LED (HAL):
         # switch the LED into the requested mode
         self._update_parameters('trigger', self._mode)
 
-        # set up the methods to handle the mode we're using
-        if mode == 'oneshot':
-            self.flash = lambda: self._update_parameters('shot', '1')
-            self.set_on = lambda: self._update_parameters('invert', '1'); self._on = True
-            self.set_off = lambda: self._update_parameters('invert', '0'); self._on = False
+    def flash(self):
+        if self.mode == 'oneshot':
+            self._update_parameters('shot', '1')
 
-        if mode == 'gpio':
-            self.set_gpio = lambda pin_number: self._update_parameters(
+    def set_on(self):
+        if self.mode == 'oneshot':
+            self._update_parameters('invert', '1')
+            self._on = True
+
+    def set_off(self):
+        if self.mode == 'oneshot':
+            self._update_parameters('invert', '0')
+            self._on = False
+
+    def set_gpio(self, pin_number):
+        if self.mode == 'gpio':
+            self._update_parameters(
                 'gpio', pin_number)
 
 
@@ -174,6 +183,7 @@ class GPIO (HAL):
         return self._on
 
     def __init__(self, name):
+        self.name = name
         self._base_path = "/sys/class/gpio"
         self._base_gpio = HAL(self._base_path)
         self._base_gpio._update_parameters('export', str(name))
@@ -182,15 +192,20 @@ class GPIO (HAL):
         super().__init__(full_path)
 
         # export the GPIO
-        self._update_parameters('direction', 'out')
+        self._update_parameters('direction', 'low')
 
-        # make the functions
-        self.set_on = lambda: self._update_parameters('value', '1')
+    def set_on(self):
+        self._update_parameters('direction', 'high')
         self._on = True
-        self.set_off = lambda: self._update_parameters('value', '0')
+
+    def set_off(self):
+        self._update_parameters('direction', 'low')
         self._on = False
-        self.close = lambda: self._base_gpio._update_parameters(
-            'unexport', str(name))  # sets it as input
+
+    def close(self):
+        self.set_off()
+        self._base_gpio._update_parameters(
+            'unexport', str(self.name))  # sets it as input
 
     def restart(self):
         self.set_off()

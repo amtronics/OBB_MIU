@@ -6,9 +6,9 @@ install_depends = ['canopen', 'miu-messages']     # cross-platform packages
 
 
 setup(
-    name='COHI',
+    name='cohi',
     url='www.balfourbeatty.com',
-    version='1.1.0',
+    version='1.5.0',
     description='CANopen/Hums Interface for MIU ',
     author="Amin Gholamzadeh, Alex Creswell",
     author_email="amin.gholamzadeh@balfourbeatty.com",

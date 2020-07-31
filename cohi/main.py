@@ -20,7 +20,9 @@ import logging
 import os
 import logging.handlers
 import multiprocessing as mp
-import queue, time, sys
+import queue
+import time
+import sys
 import platform
 
 try:
@@ -37,7 +39,8 @@ from email import message_from_string
 def parseArgs():
     '''Sets up argument parser for command line arguments and generates help text for -h/--help args'''
     # configure parser
-    parser = argparse.ArgumentParser(description='CANopen HUMS Interface Application')
+    parser = argparse.ArgumentParser(
+        description='CANopen HUMS Interface Application')
     parser.add_argument('--logging', choices=['debug', 'info', 'warning',
                                               'error', 'critical'], default='info', help='sets the logging level')
     parser.add_argument('config', metavar='pod_config_path',
@@ -75,12 +78,11 @@ class processManager (object):
         self.fromHums_q = mp.Queue()
 
         if self._plat == 'Linux':
-            signal.signal (signal.SIGINT, self._stop_service)
-            signal.signal (signal.SIGTERM, self._stop_service)
-        
-    def _stop_service (self, sigNum, frame):
-        self.sigterm_received = True
+            signal.signal(signal.SIGINT, self._stop_service)
+            signal.signal(signal.SIGTERM, self._stop_service)
 
+    def _stop_service(self, sigNum, frame):
+        self.sigterm_received = True
 
     def configure_logger(self):
         # update logging configuration:
@@ -200,11 +202,12 @@ def main():
                 # stop everything gracefully
                 logging.warning(
                     "One or more processes have died, restarting...")
-        
-        logging.info ("Process shutdown is requested...")
+
+        logging.info("Process shutdown is requested...")
 
     except KeyboardInterrupt:
-        logging.warning("Terminating all processes, Keyboard Interrupt received!")
+        logging.warning(
+            "Terminating all processes, Keyboard Interrupt received!")
 
     except Exception as k:
         logging.exception(k)
@@ -212,7 +215,7 @@ def main():
     finally:
         pm.terminate_program()
         sys.exit(0)
-    
+
     return
 
 
