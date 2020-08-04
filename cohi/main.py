@@ -200,8 +200,8 @@ def main():
 
             else:  # alive_process_count < processManager.CRUCIAL_PROCESS_COUNT:
                 # stop everything gracefully
-                logging.warning(
-                    "One or more processes have died, restarting...")
+                raise Exception(
+                    "One or more processes have died...")
 
         logging.info("Process shutdown is requested...")
 

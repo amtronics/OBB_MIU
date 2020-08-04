@@ -186,26 +186,26 @@ class GPIO (HAL):
         self.name = name
         self._base_path = "/sys/class/gpio"
         self._base_gpio = HAL(self._base_path)
+        # export the GPIO
         self._base_gpio._update_parameters('export', str(name))
-
         full_path = os.path.join(self._base_path, "gpio" + str(name))
         super().__init__(full_path)
 
-        # export the GPIO
-        self._update_parameters('direction', 'low')
+       # Turn GPIO Off
+        self.set_off()
 
     def set_on(self):
         self._update_parameters('direction', 'high')
         self._on = True
 
     def set_off(self):
-        self._update_parameters('direction', 'low')
+        self._update_parameters('direction', 'in')
         self._on = False
 
     def close(self):
         self.set_off()
-        self._base_gpio._update_parameters(
-            'unexport', str(self.name))  # sets it as input
+        # self._base_gpio._update_parameters(
+        #    'unexport', str(self.name))  # sets it as input
 
     def restart(self):
         self.set_off()
