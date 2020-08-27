@@ -204,29 +204,25 @@ class ConfigDictionary (object):
         '''
 
         module_type = self.nodes_in_config[node.id]
+
         if module_type == "SwitchModule":
-            for i in range(1, 3):
-                node.tpdo[i].add_callback(self.tpdo_callback)
-
+            tpdo_count = 2
         elif module_type == "EnableControlUnit":
-            for i in range(1, 3):
-                node.tpdo[i].add_callback(self.tpdo_callback)
-
+            tpdo_count = 2
         elif module_type == "CameraLaserUnit":
-            for i in range(1, 10):
-                node.tpdo[i].add_callback(self.tpdo_callback)
-
+            tpdo_count = 10
         elif module_type == "EmergencyStopModule":
-            for i in range(1, 3):
-                node.tpdo[i].add_callback(self.tpdo_callback)
-
+            tpdo_count = 2
         elif module_type == "TemperatureHumiditySensor":
-            for i in range(1, 2):
-                node.tpdo[i].add_callback(self.tpdo_callback)
+            tpdo_count = 1
 
         else:
             logging.warning(
                 f'No TPDO callbacks are available for {module_type}')
+            return
+
+        for i in range(1, tpdo_count+1):
+            node.tpdo[i].add_callback(self.tpdo_callback)
 
     def tpdo_callback(self, message):
         if (message.cob_id < 0x680):
@@ -234,7 +230,7 @@ class ConfigDictionary (object):
             node_id = message.cob_id & 0x7f
             tpdo_id = str(message.cob_id >> 8)
         else:
-            # CLU TPDOs 3-9
+            # CLU TPDOs 4-10
             # get the lowest node-id of a clu unit from config
             clu_can_id_offset = min(
                 [i for i in self.nodes_in_config if (
@@ -250,11 +246,11 @@ class ConfigDictionary (object):
         self.channel_mapper(mapping=mapping, message=message)
 
         # CLU0
-        # 190 TPDO1         290 TPDO2         680	TPDO3         681	TPDO4
+        # 190 TPDO1         290 TPDO2       390 TPDO3   680	TPDO3         681	TPDO4
         # 682	TPDO5         683	TPDO6        684	TPDO7        685	TPDO8
         # 686	TPDO9
 
         # CLU1
-        # 191 TPDO1        291 TPDO2        690	TPDO3          691	TPDO4
+        # 191 TPDO1        291 TPDO2        391 TPDO3   690	TPDO3          691	TPDO4
         # 692	TPDO5          693	TPDO6          694	TPDO7          695	TPDO8
         # 696	TPDO9   ...
