@@ -137,15 +137,14 @@ def process(queues, event, logLevel, paths):
                 # Update hums Message with error message
                 rsetattr(hums_message, 'miu_errors', errors)
 
-                # add temp/humidity
-                temp_hum = temp_sensor.get()
-                for param, value in temp_hum:
-                    rsetattr(hums_message, param, value)
+                # Update hums Message with miu_state
+                temperature = temp_sensor.get_temp()  # get temp
+                humidity = temp_sensor.get_humidity()  # get humidity
+                current = current_sensor.get()  # get current
 
-                # add current
-                current = current_sensor.get()
-                for param, value in current:
-                    rsetattr(hums_message, param, value)
+                rsetattr(hums_message, 'miu_state.temperature', temperature)
+                rsetattr(hums_message, 'miu_state.humidity', humidity)
+                rsetattr(hums_message, 'miu_state.can_current', current)
 
                 # Get status message
                 msg = hums_message.get_message()
