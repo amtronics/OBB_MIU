@@ -24,8 +24,12 @@ import functools
 
 
 def rsetattr(obj, attr, val):
-    pre, _, post = attr.rpartition('.')
-    return setattr(rgetattr(obj, pre) if pre else obj, post, val)
+    try:
+        pre, _, post = attr.rpartition('.')
+        return setattr(rgetattr(obj, pre) if pre else obj, post, val)
+    except Exception:
+        obj.dictionary[pre] = DictObj()
+        rsetattr(obj, attr, val)
 
 
 def rgetattr(obj, attr, *args):
@@ -37,16 +41,10 @@ def rgetattr(obj, attr, *args):
 class HUMSMessage (object):
     def __init__(self):
         self.__dict__ = {}
-        self.left_laser_status = DictObj()
-        self.right_laser_status = DictObj()
         self.miu_state = DictObj()
         self.miu_errors = {}
 
     def get_message(self):
-        if not self.right_laser_status.dictionary:
-            del self.right_laser_status
-        if not self.left_laser_status.dictionary:
-            del self.left_laser_status
         if not self.miu_errors:
             del self.miu_errors
 
