@@ -203,9 +203,9 @@ class NMTManager (object):
                     try:
                         node.tpdo.read()
                         node.rpdo.read()
-                    except Exception:
+                    except Exception as k:
                         logging.warning(
-                            f'{node_id} cannot be added to PDO mappings')
+                            f'{node_id} cannot be added to PDO mappings due to {k}')
 
             self.past_hb[node_id].time = current_timestamp
             self.past_hb[node_id].state = current_state

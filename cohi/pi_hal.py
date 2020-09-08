@@ -79,6 +79,7 @@ class CurrentSense (HAL):
         # logging.info (mapping)
 
     def get(self):
+        current_scaled = 0
         try:
             # drop the \n
             current_raw = int(self._get_parameters('in_voltage_raw')[:-1])
@@ -105,6 +106,7 @@ class TempHumiditySensor (HAL):
         # logging.info (mapping)
 
     def get_temp(self):
+        temp_scaled = 0
         try:
             # drop the \n
             temp_raw = int(self._get_parameters('temp1_input')[:-1])
@@ -117,6 +119,7 @@ class TempHumiditySensor (HAL):
         return temp_scaled
 
     def get_humidity(self):
+        hum_scaled = 0
         try:
             # drop the \n
             hum_raw = int(self._get_parameters('humidity1_input')[:-1])

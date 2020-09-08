@@ -238,7 +238,7 @@ class ConfigDictionary (object):
                  ])
 
             node_id = ((message.cob_id >> 4) & (0x7)) + clu_can_id_offset
-            tpdo_id = str((message.cob_id & 0xF) + 3)
+            tpdo_id = str((message.cob_id & 0xF) + 4)
 
         logging.debug(f'TPDO {tpdo_id} from {node_id}')
         mapping = self._tpdo_mapping[node_id][tpdo_id]
@@ -246,9 +246,9 @@ class ConfigDictionary (object):
         self.channel_mapper(mapping=mapping, message=message)
 
         # CLU0
-        # 190 TPDO1         290 TPDO2       390 TPDO3   680	TPDO3         681	TPDO4
-        # 682	TPDO5         683	TPDO6        684	TPDO7        685	TPDO8
-        # 686	TPDO9
+        # 190 TPDO1         290 TPDO2       390 TPDO3   680	TPDO4         681	TPDO5
+        # 682	TPDO6         683	TPDO7        684	TPDO8        685	TPDO9
+        # 686	TPDO10
 
         # CLU1
         # 191 TPDO1        291 TPDO2        391 TPDO3   690	TPDO3          691	TPDO4
