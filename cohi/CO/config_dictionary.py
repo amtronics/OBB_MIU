@@ -28,7 +28,7 @@ def rsetattr(obj, attr, val):
         pre, _, post = attr.rpartition('.')
         return setattr(rgetattr(obj, pre) if pre else obj, post, val)
     except Exception:
-        obj.dictionary[pre] = DictObj()
+        setattr(obj, pre, DictObj())
         rsetattr(obj, attr, val)
 
 
