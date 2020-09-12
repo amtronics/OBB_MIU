@@ -50,7 +50,7 @@ class CommandHandler (object):
                 for _k, _v in v.items():
                     cmd [str(k)+'.'+str(_k)] = _v
                 
-                self.process (v)
+                self.process (cmd)
                 continue
             
             try:
