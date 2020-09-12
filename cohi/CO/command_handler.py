@@ -47,7 +47,7 @@ class CommandHandler (object):
         for k, v in hums_command.items():
             if isinstance (v, MutableMapping):
                 cmd = {}
-                for _k, _v in v:
+                for _k, _v in v.items():
                     cmd [str(k)+'.'+str(_k)] = _v
                 
                 self.process (v)
