@@ -5,6 +5,7 @@ Helper functions for creating protobuf objects dynamically
 import logging
 import google.protobuf as pb
 import miu_message_pb2 as miu
+from cohi.CO.config_dictionary import DictObj
 
 
 def unpack_proto_any_object(proto_object, msg_type):
@@ -59,6 +60,8 @@ def assign_to_proto_object(msg_property, proto):
                     # If it's a dictionary, then it's nested fields
                     # Pass the field and the nested dict in
                     assign_to_proto_object(value, proto_field)
+                elif isinstance(value, DictObj):
+                    assign_to_proto_object(value.dictionary, proto_field)
                 elif isinstance(value, list):
                     # If it's a list, then it's a repeated field
                     for prop in value:
