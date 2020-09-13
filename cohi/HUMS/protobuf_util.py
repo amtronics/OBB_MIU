@@ -98,11 +98,12 @@ def assign_to_proto_object(msg_property, proto):
 
 
 def assign_to_value(proto, field, value):
-    if type(field) == int:
+    proto_field = getattr(proto, field)
+    if type(proto_field) == int:
         setattr(proto, field, int(value))
-    elif type(field) == float:
+    elif type(proto_field) == float:
         setattr(proto, field, float(value))
-    elif type(field) == str:
+    elif type(proto_field) == str:
         setattr(proto, field, str(value))
     else:
         setattr(proto, field, value)

@@ -10,6 +10,7 @@ from ch20.ch20_emru_status_pb2 import Ch20EmruStatus
 from ch20.ch20_ugms_control_pb2 import Ch20UgmsControl
 from ch20.ch20_ugms_status_pb2 import Ch20UgmsStatus
 from ch43_bnsf.ch43_bnsf_emru_status_pb2 import Ch43BnsfEmruStatus
+from tachometer.tachometer_simulator_speed_pb2 import TachometerSimulatorSpeed
 import time
 
 
@@ -181,7 +182,8 @@ def test_dict_to_protobuf_ugms_status():
         "tacho_1_a_frequency": random.randint(1, 100)/1,
         "tacho_1_b_frequency": random.randint(1, 100)/1,
         "tacho_out_frequency": random.randint(1, 100)/1,
-        "timestamp": time.strftime("%d/%m/%Y %H:%M:%S")
+        "timestamp": time.strftime("%d/%m/%Y %H:%M:%S"),
+        'tacho_simulation_speed': 2  # TachometerSimulatorSpeed.TACHOMETERSIMULATORSPEED_SLOW
     }
 
     for k, v in properties.items():
@@ -191,9 +193,9 @@ def test_dict_to_protobuf_ugms_status():
         except TypeError:
             attr.value = int(v)
         except AttributeError:
-            attr = v
+            setattr(expected_msg, k, v)
 
-    pass
+    # TachometerSimulatorSpeed tacho_simulation_speed = 29
 
     '''
     left = {
