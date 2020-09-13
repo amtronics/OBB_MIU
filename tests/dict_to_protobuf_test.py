@@ -9,6 +9,8 @@ from ch20.ch20_emru_control_pb2 import Ch20EmruControl
 from ch20.ch20_emru_status_pb2 import Ch20EmruStatus
 from ch20.ch20_ugms_control_pb2 import Ch20UgmsControl
 from ch20.ch20_ugms_status_pb2 import Ch20UgmsStatus
+from ch43_bnsf.ch43_bnsf_emru_status_pb2 import Ch43BnsfEmruStatus
+import time
 
 
 @pytest.fixture(params=[Ch20EmruStatus, Ch20UgmsControl, Ch20EmruControl, Ch20UgmsStatus])
@@ -64,6 +66,7 @@ def test_dict_to_protobuf_emru_control():
     proto_obj = pb.convert_dict_to_proto(properties, msg_type)
 
     assert expected_msg == proto_obj
+
 
 @pytest.mark.repeat(20)
 def test_dict_to_protobuf_emru_status():
@@ -169,33 +172,30 @@ def test_dict_to_protobuf_ugms_control():
 
 
 @pytest.mark.repeat(20)
-
 def test_dict_to_protobuf_ugms_status():
-    msg_type = Ch20UgmsStatus
+    msg_type = Ch43BnsfEmruStatus
 
     expected_msg = msg_type()
 
     properties = {
-        "ecu_power_state": True,
-        "daq_power_state": random.choice([True, False]),
-        "clu_camera_supply_state": random.choice([True, False]),
-        "clu_laser_supply_state": random.choice([True, False]),
-        "left_camera_heater_power_state": random.choice([True, False]),
-        "left_glass_heater_power_state": random.choice([True, False]),
-        "left_enclosure_heater_power_state": random.choice([True, False]),
-        "right_enclosure_heater_power_state": random.choice([True, False]),
-        "right_glass_heater_power_state": random.choice([True, False]),
-        "right_camera_heater_power_state": random.choice([True, False]),
-        "pc_enable_state": random.choice([True, False]),
-        "tacho_1_a_frequency": random.randint(1, 100),
-        "tacho_1_b_frequency": random.randint(1, 100),
-        "tacho_out_frequency": random.randint(1, 100),
+        "tacho_1_a_frequency": random.randint(1, 100)/1,
+        "tacho_1_b_frequency": random.randint(1, 100)/1,
+        "tacho_out_frequency": random.randint(1, 100)/1,
+        "timestamp": time.strftime("%d/%m/%Y %H:%M:%S")
     }
 
     for k, v in properties.items():
         attr = getattr(expected_msg, k)
-        attr.value = v
+        try:
+            attr.value = v
+        except TypeError:
+            attr.value = int(v)
+        except AttributeError:
+            attr = v
 
+    pass
+
+    '''
     left = {
         "voltage": random.randint(1, 3),
         "duty_cycle": random.randint(1, 3),
@@ -208,8 +208,8 @@ def test_dict_to_protobuf_ugms_status():
 
     miu = {
         "temperature": random.randint(1, 30),
-        "humidity":random.randint(1, 100),
-        "can_current":random.randint(1, 10),
+        "humidity": random.randint(1, 100),
+        "can_current": random.randint(1, 10),
     }
 
     properties["left_laser_status"] = left
@@ -224,25 +224,12 @@ def test_dict_to_protobuf_ugms_status():
     right_laser.voltage.value = right["voltage"]
     right_laser.duty_cycle.value = right["duty_cycle"]
 
-    miu_state = expected_msg.miu_state 
-    miu_state.temperature.value = miu ["temperature"]
-    miu_state.humidity.value = miu ["humidity"]
-    miu_state.can_current.value = miu ["can_current"]
-    
+    miu_state = expected_msg.miu_state
+    miu_state.temperature.value = miu["temperature"]
+    miu_state.humidity.value = miu["humidity"]
+    miu_state.can_current.value = miu["can_current"]
+    '''
 
     proto_obj = pb.convert_dict_to_proto(properties, msg_type)
-
+    print(proto_obj)
     assert expected_msg == proto_obj
-
-
-
-
-
-
-
-
-
-
-
-
-

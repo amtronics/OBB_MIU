@@ -86,14 +86,16 @@ def assign_to_proto_object(msg_property, proto):
                             possible_values = [
                                 v.number for v in enum_type.values]
                             if value in possible_values:
-                                assign_to_proto_value(proto, field, value)
+                                assign_to_value(proto, field, value)
                         else:
-                            assign_to_proto_value(proto, field, value)
+                            assign_to_value(proto, field, value)
                     except:
                         # Do not throw in the middle of assigning
-                        logging.warning("Failed to assign value:%s to field:%s", value, field)
+                        logging.warning(
+                            "Failed to assign value:%s to field:%s", value, field)
             else:
                 logging.warning("Field:%s not present in proto", field)
+
 
 def assign_to_value(proto, field, value):
     if type(field) == int:
@@ -104,6 +106,7 @@ def assign_to_value(proto, field, value):
         setattr(proto, field, str(value))
     else:
         setattr(proto, field, value)
+
 
 def convert_proto_to_dict(proto):
     """
