@@ -2,8 +2,8 @@
 Helper functions for creating protobuf objects dynamically
 """
 
+import logging
 import google.protobuf as pb
-
 import miu_message_pb2 as miu
 
 
@@ -81,7 +81,9 @@ def assign_to_proto_object(msg_property, proto):
                             setattr(proto, field, value)
                     except:
                         # Do not throw in the middle of assigning
-                        pass
+                        logging.warning("Failed to assign value:%s to field:%s", value, field)
+            else:
+                logging.warning("Field:%s not present in proto", field)
 
 
 def convert_proto_to_dict(proto):
