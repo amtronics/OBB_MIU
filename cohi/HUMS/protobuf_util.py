@@ -73,21 +73,37 @@ def assign_to_proto_object(msg_property, proto):
                         # Check the type of the field. If it's a wrapper, handle specially
                         field_desc = desc.fields_by_name[field]
                         if field_desc.type == field_desc.TYPE_MESSAGE:
-                            proto_field.value = value
+                            if type(proto_field.value) == int:
+                                proto_field.value = int(value)
+                            elif type(proto_field.value) == float:
+                                proto_field.value = float(value)
+                            elif type(proto_field.value) == str:
+                                proto_field.value = str(value)
+                            else:
+                                proto_field.value = value
                         elif field_desc.type == field_desc.TYPE_ENUM:
                             enum_type = field_desc.enum_type
                             possible_values = [
                                 v.number for v in enum_type.values]
                             if value in possible_values:
-                                setattr(proto, field, value)
+                                assign_to_proto_value(proto, field, value)
                         else:
-                            setattr(proto, field, value)
+                            assign_to_proto_value(proto, field, value)
                     except:
                         # Do not throw in the middle of assigning
                         logging.warning("Failed to assign value:%s to field:%s", value, field)
             else:
                 logging.warning("Field:%s not present in proto", field)
 
+def assign_to_value(proto, field, value):
+    if type(field) == int:
+        setattr(proto, field, int(value))
+    elif type(field) == float:
+        setattr(proto, field, float(value))
+    elif type(field) == str:
+        setattr(proto, field, str(value))
+    else:
+        setattr(proto, field, value)
 
 def convert_proto_to_dict(proto):
     """
